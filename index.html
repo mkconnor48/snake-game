@@ -283,13 +283,95 @@
         }
 
         function showCustomization() {
-            alert('皮肤定制功能开发中...');
+            window.location.href = 'customization.html';
         }
 
         function quitGame() {
             if (confirm('确定要退出游戏吗？')) {
-                window.close();
+                // 尝试关闭窗口
+                try {
+                    window.close();
+                    
+                    // 如果窗口没有立即关闭（通常是标签页情况），则显示感谢页面
+                    setTimeout(() => {
+                        if (!window.closed) {
+                            showExitScreen();
+                        }
+                    }, 100);
+                } catch (error) {
+                    // 如果出现错误，直接显示感谢页面
+                    showExitScreen();
+                }
             }
+        }
+
+        function showExitScreen() {
+            document.body.innerHTML = `
+                <div style="
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    height: 100vh;
+                    font-family: 'Microsoft YaHei', sans-serif;
+                    background: var(--bg-color);
+                    color: var(--text-primary);
+                    text-align: center;
+                    animation: fadeIn 0.5s ease-out;
+                ">
+                    <div style="
+                        background: var(--card-bg);
+                        padding: 40px;
+                        border-radius: 20px;
+                        box-shadow: 8px 8px 16px var(--card-shadow-dark), -8px -8px 16px var(--card-shadow-light);
+                        text-align: center;
+                        animation: slideUp 0.6s ease-out;
+                    ">
+                        <h1 style="font-size: 2.5rem; margin-bottom: 20px;">👋</h1>
+                        <h2 style="font-size: 1.5rem; margin-bottom: 15px;">感谢游玩！</h2>
+                        <p style="font-size: 1rem; opacity: 0.8; margin-bottom: 20px;">期待下次再见</p>
+                        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                            <button onclick="location.reload()" style="
+                                background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+                                color: white;
+                                border: none;
+                                padding: 12px 30px;
+                                border-radius: 10px;
+                                font-size: 1rem;
+                                cursor: pointer;
+                                transition: all 0.3s ease;
+                                box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+                            ">重新开始</button>
+                            <button onclick="window.location.href='https://www.google.com'" style="
+                                background: var(--card-bg);
+                                color: var(--text-primary);
+                                border: 1px solid rgba(74, 85, 104, 0.3);
+                                padding: 12px 30px;
+                                border-radius: 10px;
+                                font-size: 1rem;
+                                cursor: pointer;
+                                transition: all 0.3s ease;
+                                box-shadow: 3px 3px 6px var(--card-shadow-dark), -3px -3px 6px var(--card-shadow-light);
+                            ">浏览网页</button>
+                        </div>
+                    </div>
+                </div>
+                <style>
+                    @keyframes fadeIn {
+                        from { opacity: 0; }
+                        to { opacity: 1; }
+                    }
+                    @keyframes slideUp {
+                        from { 
+                            opacity: 0;
+                            transform: translateY(30px);
+                        }
+                        to { 
+                            opacity: 1;
+                            transform: translateY(0);
+                        }
+                    }
+                </style>
+            `;
         }
     </script>
     

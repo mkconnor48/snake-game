@@ -431,6 +431,43 @@ input:checked + .toggle-slider:before {
             padding: 0;
         }
 
+        /* 皮肤设置样式 */
+        .setting-group {
+            margin: 25px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .group-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        input[type="color"] {
+            width: 60px;
+            height: 40px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: var(--card-bg);
+            box-shadow: 3px 3px 6px var(--card-shadow-dark), -3px -3px 6px var(--card-shadow-light);
+        }
+
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 5px;
+        }
+
+        input[type="color"]::-webkit-color-swatch {
+            border: none;
+            border-radius: 4px;
+        }
+
         @media (max-width: 768px) {
             .settings-content {
                 flex-direction: column;
@@ -488,7 +525,7 @@ input:checked + .toggle-slider:before {
                         <span class="nav-icon">🎨</span>
                         <span>显示设置</span>
                     </button>
-                </div>
+                                    </div>
 
                 <div class="settings-panel">
                     <div id="audioSettings" class="category-panel active">
@@ -653,7 +690,8 @@ input:checked + .toggle-slider:before {
                             </button>
                         </div>
                     </div>
-                </div>
+
+                                    </div>
             </div>
         </div>
     </div>
@@ -926,6 +964,7 @@ input:checked + .toggle-slider:before {
             window.location.href = 'index.html';
         }
 
+        
         // 初始化
         document.addEventListener('DOMContentLoaded', () => {
             // 主题切换功能

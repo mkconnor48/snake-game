@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>皮肤定制 - 贪吃蛇游戏</title>
+    <style>
+        /* 颜色变量定义 */
+        :root {
+            /* 浅色模式 */
+            --bg-color: #e0e5ec;
+            --text-primary: #2d3748;
+            --text-secondary: #4a5568;
+            --card-bg: #e0e5ec;
+            --card-shadow-light: #ffffff;
+            --card-shadow-dark: #b8b9be;
+            --primary: #667eea;
+            --primary-hover: #764ba2;
+            --button-text: #2d3748;
+            --button-hover: #4a5568;
+        }
+
+        /* 暗色模式 */
+        [data-theme="dark"] {
+            --bg-color: #1a202c;
+            --text-primary: #f7fafc;
+            --text-secondary: #cbd5e0;
+            --card-bg: #2d3748;
+            --card-shadow-light: #4a5568;
+            --card-shadow-dark: #1a202c;
+            --primary: #7f9cf5;
+            --primary-hover: #9f7aea;
+            --button-text: #f7fafc;
+            --button-hover: #e2e8f0;
+        }
+
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .customization-page {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 8px 8px 16px var(--card-shadow-dark), -8px -8px 16px var(--card-shadow-light);
+            overflow: hidden;
+        }
+
+        .customization-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .header-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .customization-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .customization-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-description {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--primary);
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(102, 126, 234, 0.05);
+            position: relative;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary-hover);
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--primary-hover);
+            background: rgba(102, 126, 234, 0.15);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .preview-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .preview-item {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            background: var(--card-bg);
+            box-shadow: 3px 3px 6px var(--card-shadow-dark), -3px -3px 6px var(--card-shadow-light);
+        }
+
+        .preview-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .preview-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 8px;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .preview-remove {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(255, 107, 107, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .preview-remove:hover {
+            background: rgba(255, 107, 107, 1);
+            transform: scale(1.1);
+        }
+
+        .color-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .color-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .color-label {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .color-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .color-input {
+            width: 60px;
+            height: 40px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 3px 3px 6px var(--card-shadow-dark), -3px -3px 6px var(--card-shadow-light);
+        }
+
+        .color-hex {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid rgba(74, 85, 104, 0.3);
+            border-radius: 8px;
+            background: var(--card-bg);
+            color: var(--text-primary);
+            font-family: monospace;
+        }
+
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .preset-item {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            box-shadow: 3px 3px 6px var(--card-shadow-dark), -3px -3px 6px var(--card-shadow-light);
+        }
+
+        .preset-item:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+        }
+
+        .preset-item.active {
+            border-color: var(--primary);
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .preset-preview {
+            width: 100%;
+            height: 80px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .preset-name {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .action-buttons {
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .action-button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 150px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-secondary {
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border: 1px solid rgba(74, 85, 104, 0.3);
+            box-shadow: 3px 3px 6px var(--card-shadow-dark), -3px -3px 6px var(--card-shadow-light);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+        }
+
+        .crop-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .crop-container {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .crop-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .crop-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .crop-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: color 0.3s ease;
+        }
+
+        .crop-close:hover {
+            color: var(--text-primary);
+        }
+
+        .crop-canvas {
+            width: 100%;
+            max-width: 400px;
+            height: 300px;
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            margin: 20px auto;
+            display: block;
+        }
+
+        .crop-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .customization-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 20px;
+            }
+
+            .header-title {
+                font-size: 2rem;
+            }
+
+            .color-controls {
+                grid-template-columns: 1fr;
+            }
+
+            .preset-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="customization-page">
+        <div class="customization-header">
+            <button class="back-button" onclick="backToMenu()">← 返回主菜单</button>
+            <h1 class="header-title">🎨 皮肤定制</h1>
+            <p class="header-subtitle">个性化您的贪吃蛇游戏体验</p>
+        </div>
+
+        <div class="customization-content">
+            <!-- 蛇身皮肤定制 -->
+            <div class="customization-section">
+                <h2 class="section-title">
+                    <span>🐍</span>
+                    <span>蛇身皮肤</span>
+                </h2>
+                <p class="section-description">上传图片或选择颜色来自定义蛇身外观</p>
+                
+                <div class="upload-area" onclick="document.getElementById('snakeImageInput').click()" 
+                     ondrop="handleDrop(event, 'snake')" ondragover="handleDragOver(event)" 
+                     ondragleave="handleDragLeave(event)">
+                    <div class="upload-icon">📤</div>
+                    <div class="upload-text">点击或拖拽上传蛇身图片</div>
+                    <div class="upload-hint">支持 JPG, PNG 格式，建议正方形图片</div>
+                    <input type="file" id="snakeImageInput" class="file-input" accept="image/*" onchange="handleImageSelect(event, 'snake')">
+                </div>
+
+                <div class="preview-container" id="snakePreview"></div>
+
+                <div class="color-controls">
+                    <div class="color-item">
+                        <label class="color-label">蛇头颜色</label>
+                        <div class="color-input-wrapper">
+                            <input type="color" id="snakeHeadColor" class="color-input" value="#4CAF50" onchange="updateSnakeColors()">
+                            <input type="text" id="snakeHeadHex" class="color-hex" value="#4CAF50" onchange="updateSnakeColorsFromHex()">
+                        </div>
+                    </div>
+                    <div class="color-item">
+                        <label class="color-label">蛇身颜色</label>
+                        <div class="color-input-wrapper">
+                            <input type="color" id="snakeBodyColor" class="color-input" value="#8BC34A" onchange="updateSnakeColors()">
+                            <input type="text" id="snakeBodyHex" class="color-hex" value="#8BC34A" onchange="updateSnakeColorsFromHex()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 食物皮肤定制 -->
+            <div class="customization-section">
+                <h2 class="section-title">
+                    <span>🍎</span>
+                    <span>食物皮肤</span>
+                </h2>
+                <p class="section-description">上传图片或选择颜色来自定义食物外观</p>
+                
+                <div class="upload-area" onclick="document.getElementById('foodImageInput').click()"
+                     ondrop="handleDrop(event, 'food')" ondragover="handleDragOver(event)" 
+                     ondragleave="handleDragLeave(event)">
+                    <div class="upload-icon">📤</div>
+                    <div class="upload-text">点击或拖拽上传食物图片</div>
+                    <div class="upload-hint">支持 JPG, PNG 格式，建议圆形或方形图片</div>
+                    <input type="file" id="foodImageInput" class="file-input" accept="image/*" onchange="handleImageSelect(event, 'food')">
+                </div>
+
+                <div class="preview-container" id="foodPreview"></div>
+
+                <div class="color-controls">
+                    <div class="color-item">
+                        <label class="color-label">食物颜色</label>
+                        <div class="color-input-wrapper">
+                            <input type="color" id="foodColor" class="color-input" value="#F44336" onchange="updateFoodColors()">
+                            <input type="text" id="foodHex" class="color-hex" value="#F44336" onchange="updateFoodColorsFromHex()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 背景皮肤定制 -->
+            <div class="customization-section">
+                <h2 class="section-title">
+                    <span>🖼️</span>
+                    <span>背景皮肤</span>
+                </h2>
+                <p class="section-description">上传图片或选择颜色来自定义游戏背景</p>
+                
+                <div class="upload-area" onclick="document.getElementById('backgroundImageInput').click()"
+                     ondrop="handleDrop(event, 'background')" ondragover="handleDragOver(event)" 
+                     ondragleave="handleDragLeave(event)">
+                    <div class="upload-icon">📤</div>
+                    <div class="upload-text">点击或拖拽上传背景图片</div>
+                    <div class="upload-hint">支持 JPG, PNG 格式，建议高分辨率图片</div>
+                    <input type="file" id="backgroundImageInput" class="file-input" accept="image/*" onchange="handleImageSelect(event, 'background')">
+                </div>
+
+                <div class="preview-container" id="backgroundPreview"></div>
+
+                <div class="color-controls">
+                    <div class="color-item">
+                        <label class="color-label">主要颜色</label>
+                        <div class="color-input-wrapper">
+                            <input type="color" id="bgPrimaryColor" class="color-input" value="#fafafa" onchange="updateBackgroundColors()">
+                            <input type="text" id="bgPrimaryHex" class="color-hex" value="#fafafa" onchange="updateBackgroundColorsFromHex()">
+                        </div>
+                    </div>
+                    <div class="color-item">
+                        <label class="color-label">次要颜色</label>
+                        <div class="color-input-wrapper">
+                            <input type="color" id="bgSecondaryColor" class="color-input" value="#e0e0e0" onchange="updateBackgroundColors()">
+                            <input type="text" id="bgSecondaryHex" class="color-hex" value="#e0e0e0" onchange="updateBackgroundColorsFromHex()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 预设方案 -->
+            <div class="customization-section">
+                <h2 class="section-title">
+                    <span>✨</span>
+                    <span>预设方案</span>
+                </h2>
+                <p class="section-description">选择精心设计的预设皮肤方案</p>
+                
+                <div class="preset-grid" id="presetGrid">
+                    <!-- 预设方案将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="action-button btn-secondary" onclick="resetAllSkins()">重置全部</button>
+            <button class="action-button btn-secondary" onclick="exportCustomSkins()">导出皮肤</button>
+            <button class="action-button btn-primary" onclick="saveAndApply()">保存并应用</button>
+        </div>
+    </div>
+
+    <!-- 图片裁剪模态框 -->
+    <div class="crop-modal" id="cropModal">
+        <div class="crop-container">
+            <div class="crop-header">
+                <h3 class="crop-title">裁剪图片</h3>
+                <button class="crop-close" onclick="closeCropModal()">×</button>
+            </div>
+            <canvas id="cropCanvas" class="crop-canvas"></canvas>
+            <div class="crop-controls">
+                <button class="action-button btn-secondary" onclick="cancelCrop()">取消</button>
+                <button class="action-button btn-primary" onclick="confirmCrop()">确认裁剪</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="skin-manager.js"></script>
+    <script src="image-processor.js"></script>
+    <script>
+        // 全局变量
+        let skinManager;
+        let imageProcessor;
+        let currentCropType = '';
+        let currentCropImage = null;
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            skinManager = new SkinManager();
+            imageProcessor = new ImageProcessor();
+            loadCustomSkins();
+            loadPresets();
+            initTheme();
+        });
+
+        // 主题初始化
+        function initTheme() {
+            const currentTheme = localStorage.getItem('theme') || 'light';
+            if (currentTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        }
+
+        // 加载当前皮肤设置
+        function loadCustomSkins() {
+            const skin = skinManager.getSkin();
+            
+            // 加载颜色设置
+            document.getElementById('snakeHeadColor').value = skin.snake.headColor;
+            document.getElementById('snakeHeadHex').value = skin.snake.headColor;
+            document.getElementById('snakeBodyColor').value = skin.snake.bodyColor;
+            document.getElementById('snakeBodyHex').value = skin.snake.bodyColor;
+            
+            document.getElementById('foodColor').value = skin.food.color;
+            document.getElementById('foodHex').value = skin.food.color;
+            
+            document.getElementById('bgPrimaryColor').value = skin.background.primaryColor;
+            document.getElementById('bgPrimaryHex').value = skin.background.primaryColor;
+            document.getElementById('bgSecondaryColor').value = skin.background.secondaryColor;
+            document.getElementById('bgSecondaryHex').value = skin.background.secondaryColor;
+            
+            // 加载图片预览
+            loadImagePreviews();
+        }
+
+        // 加载图片预览
+        function loadImagePreviews() {
+            const customImages = skinManager.getCustomImages();
+            
+            // 显示蛇身图片
+            if (customImages.snake) {
+                addPreviewItem('snakePreview', customImages.snake, '蛇身皮肤', 'snake');
+            }
+            
+            // 显示食物图片
+            if (customImages.food) {
+                addPreviewItem('foodPreview', customImages.food, '食物皮肤', 'food');
+            }
+            
+            // 显示背景图片
+            if (customImages.background) {
+                addPreviewItem('backgroundPreview', customImages.background, '背景皮肤', 'background');
+            }
+        }
+
+        // 添加预览项
+        function addPreviewItem(containerId, imageData, label, type) {
+            const container = document.getElementById(containerId);
+            const previewItem = document.createElement('div');
+            previewItem.className = 'preview-item';
+            previewItem.innerHTML = `
+                <img src="${imageData}" alt="${label}" class="preview-image">
+                <div class="preview-label">${label}</div>
+                <button class="preview-remove" onclick="removeCustomImage('${type}')">×</button>
+            `;
+            container.appendChild(previewItem);
+        }
+
+        // 处理图片选择
+        function handleImageSelect(event, type) {
+            const file = event.target.files[0];
+            if (file) {
+                processImageFile(file, type);
+            }
+        }
+
+        // 处理拖拽
+        function handleDrop(event, type) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('dragover');
+            
+            const files = event.dataTransfer.files;
+            if (files.length > 0) {
+                processImageFile(files[0], type);
+            }
+        }
+
+        function handleDragOver(event) {
+            event.preventDefault();
+            event.currentTarget.classList.add('dragover');
+        }
+
+        function handleDragLeave(event) {
+            event.currentTarget.classList.remove('dragover');
+        }
+
+        // 处理图片文件
+        function processImageFile(file, type) {
+            // 验证文件类型
+            if (!file.type.startsWith('image/')) {
+                alert('请选择有效的图片文件！');
+                return;
+            }
+
+            // 验证文件大小 (5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('图片文件大小不能超过5MB！');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    currentCropType = type;
+                    currentCropImage = img;
+                    showCropModal(img, type);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 显示裁剪模态框
+        function showCropModal(img, type) {
+            const modal = document.getElementById('cropModal');
+            const canvas = document.getElementById('cropCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // 设置canvas尺寸
+            const maxWidth = 400;
+            const maxHeight = 300;
+            let width = img.width;
+            let height = img.height;
+            
+            if (width > maxWidth || height > maxHeight) {
+                const ratio = Math.min(maxWidth / width, maxHeight / height);
+                width *= ratio;
+                height *= ratio;
+            }
+            
+            canvas.width = width;
+            canvas.height = height;
+            ctx.drawImage(img, 0, 0, width, height);
+            
+            modal.style.display = 'flex';
+        }
+
+        // 关闭裁剪模态框
+        function closeCropModal() {
+            document.getElementById('cropModal').style.display = 'none';
+            currentCropImage = null;
+            currentCropType = '';
+        }
+
+        // 取消裁剪
+        function cancelCrop() {
+            closeCropModal();
+        }
+
+        // 确认裁剪
+        function confirmCrop() {
+            if (currentCropImage && currentCropType) {
+                const canvas = document.getElementById('cropCanvas');
+                const croppedDataUrl = canvas.toDataURL('image/png');
+                
+                // 保存裁剪后的图片
+                skinManager.saveCustomImage(currentCropType, croppedDataUrl);
+                
+                // 更新预览
+                const previewContainer = document.getElementById(currentCropType + 'Preview');
+                previewContainer.innerHTML = '';
+                addPreviewItem(currentCropType + 'Preview', croppedDataUrl, getSkinLabel(currentCropType), currentCropType);
+                
+                closeCropModal();
+            }
+        }
+
+        // 获取皮肤标签
+        function getSkinLabel(type) {
+            const labels = {
+                'snake': '蛇身皮肤',
+                'food': '食物皮肤',
+                'background': '背景皮肤'
+            };
+            return labels[type] || type;
+        }
+
+        // 移除自定义图片
+        function removeCustomImage(type) {
+            if (confirm('确定要移除这个自定义图片吗？')) {
+                skinManager.removeCustomImage(type);
+                const previewContainer = document.getElementById(type + 'Preview');
+                previewContainer.innerHTML = '';
+            }
+        }
+
+        // 更新蛇身颜色
+        function updateSnakeColors() {
+            const headColor = document.getElementById('snakeHeadColor').value;
+            const bodyColor = document.getElementById('snakeBodyColor').value;
+            
+            document.getElementById('snakeHeadHex').value = headColor;
+            document.getElementById('snakeBodyHex').value = bodyColor;
+            
+            skinManager.updateSnakeSkin({
+                headColor: headColor,
+                bodyColor: bodyColor
+            });
+        }
+
+        // 从十六进制更新蛇身颜色
+        function updateSnakeColorsFromHex() {
+            const headColor = document.getElementById('snakeHeadHex').value;
+            const bodyColor = document.getElementById('snakeBodyHex').value;
+            
+            if (/^#[0-9A-F]{6}$/i.test(headColor)) {
+                document.getElementById('snakeHeadColor').value = headColor;
+            }
+            if (/^#[0-9A-F]{6}$/i.test(bodyColor)) {
+                document.getElementById('snakeBodyColor').value = bodyColor;
+            }
+            
+            updateSnakeColors();
+        }
+
+        // 更新食物颜色
+        function updateFoodColors() {
+            const foodColor = document.getElementById('foodColor').value;
+            document.getElementById('foodHex').value = foodColor;
+            
+            skinManager.updateFoodSkin({
+                color: foodColor
+            });
+        }
+
+        // 从十六进制更新食物颜色
+        function updateFoodColorsFromHex() {
+            const foodColor = document.getElementById('foodHex').value;
+            
+            if (/^#[0-9A-F]{6}$/i.test(foodColor)) {
+                document.getElementById('foodColor').value = foodColor;
+                updateFoodColors();
+            }
+        }
+
+        // 更新背景颜色
+        function updateBackgroundColors() {
+            const primaryColor = document.getElementById('bgPrimaryColor').value;
+            const secondaryColor = document.getElementById('bgSecondaryColor').value;
+            
+            document.getElementById('bgPrimaryHex').value = primaryColor;
+            document.getElementById('bgSecondaryHex').value = secondaryColor;
+            
+            skinManager.updateBackgroundSkin({
+                primaryColor: primaryColor,
+                secondaryColor: secondaryColor
+            });
+        }
+
+        // 从十六进制更新背景颜色
+        function updateBackgroundColorsFromHex() {
+            const primaryColor = document.getElementById('bgPrimaryHex').value;
+            const secondaryColor = document.getElementById('bgSecondaryHex').value;
+            
+            if (/^#[0-9A-F]{6}$/i.test(primaryColor)) {
+                document.getElementById('bgPrimaryColor').value = primaryColor;
+            }
+            if (/^#[0-9A-F]{6}$/i.test(secondaryColor)) {
+                document.getElementById('bgSecondaryColor').value = secondaryColor;
+            }
+            
+            updateBackgroundColors();
+        }
+
+        // 加载预设方案
+        function loadPresets() {
+            const presets = skinManager.getPresets();
+            const presetGrid = document.getElementById('presetGrid');
+            
+            Object.keys(presets).forEach(key => {
+                const preset = presets[key];
+                const presetItem = document.createElement('div');
+                presetItem.className = 'preset-item';
+                presetItem.onclick = () => applyPreset(key);
+                
+                const preview = document.createElement('div');
+                preview.className = 'preset-preview';
+                preview.style.background = preset.background.type === 'gradient' 
+                    ? `linear-gradient(135deg, ${preset.background.primaryColor}, ${preset.background.secondaryColor})`
+                    : preset.background.primaryColor;
+                
+                // 添加蛇身和食物预览
+                const snakePreview = document.createElement('div');
+                snakePreview.style.cssText = `width: 30px; height: 10px; background: ${preset.snake.bodyColor}; border-radius: 2px;`;
+                
+                const foodPreview = document.createElement('div');
+                foodPreview.style.cssText = `width: 10px; height: 10px; background: ${preset.food.color}; border-radius: 50%;`;
+                
+                preview.appendChild(snakePreview);
+                preview.appendChild(foodPreview);
+                
+                const name = document.createElement('div');
+                name.className = 'preset-name';
+                name.textContent = getPresetDisplayName(key);
+                
+                presetItem.appendChild(preview);
+                presetItem.appendChild(name);
+                presetGrid.appendChild(presetItem);
+            });
+        }
+
+        // 获取预设显示名称
+        function getPresetDisplayName(key) {
+            const names = {
+                'classic': '经典',
+                'neon': '霓虹',
+                'minimal': '简约'
+            };
+            return names[key] || key;
+        }
+
+        // 应用预设方案
+        function applyPreset(presetName) {
+            if (skinManager.applyPreset(presetName)) {
+                loadCustomSkins();
+                
+                // 更新选中状态
+                document.querySelectorAll('.preset-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                event.currentTarget.classList.add('active');
+            }
+        }
+
+        // 重置所有皮肤
+        function resetAllSkins() {
+            if (confirm('确定要重置所有皮肤设置吗？这将清除所有自定义设置。')) {
+                skinManager.resetToDefault();
+                
+                // 清空所有预览
+                document.getElementById('snakePreview').innerHTML = '';
+                document.getElementById('foodPreview').innerHTML = '';
+                document.getElementById('backgroundPreview').innerHTML = '';
+                
+                // 重新加载设置
+                loadCustomSkins();
+            }
+        }
+
+        // 导出自定义皮肤
+        function exportCustomSkins() {
+            const settings = skinManager.exportSettings();
+            const blob = new Blob([settings], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'snake-custom-skins.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // 保存并应用
+        function saveAndApply() {
+            alert('皮肤设置已保存！现在可以在游戏中看到效果。');
+            backToMenu();
+        }
+
+        // 返回主菜单
+        function backToMenu() {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>
