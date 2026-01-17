@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游戏设置 - 贪吃蛇游戏</title>
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .settings-page {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .settings-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .settings-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .settings-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: white;
+            margin: 0;
+        }
+
+        .back-button {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .settings-content {
+            display: flex;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .settings-navigation {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            width: 200px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-weight: 600;
+        }
+
+        .nav-icon {
+            font-size: 18px;
+        }
+
+        .settings-panel {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 30px;
+        }
+
+        .panel-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .category-panel {
+            display: none;
+        }
+
+        .category-panel.active {
+            display: block;
+        }
+
+        .setting-item {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .setting-label {
+            font-size: 16px;
+            font-weight: 500;
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        .setting-description {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 12px;
+        }
+
+        .setting-control {
+            width: 100%;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 13px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: #4CAF50;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(24px);
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .slider {
+            flex: 1;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .slider-value {
+            min-width: 50px;
+            text-align: center;
+            color: white;
+            font-weight: 500;
+        }
+
+        .select-control {
+            width: 100%;
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .select-control option {
+            background: #333;
+            color: white;
+        }
+
+        .panel-actions {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+        }
+
+        .action-button {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .reset-button {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .reset-button:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            .settings-content {
+                flex-direction: column;
+            }
+
+            .settings-navigation {
+                width: 100%;
+                display: flex;
+                overflow-x: auto;
+                padding: 15px;
+            }
+
+            .nav-item {
+                white-space: nowrap;
+                margin-right: 10px;
+                margin-bottom: 0;
+            }
+
+            .settings-panel {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="settings-page">
+        <div class="settings-container">
+            <div class="settings-header">
+                <h1 class="settings-title">游戏设置</h1>
+                <button class="back-button" onclick="backToGame()">
+                    返回游戏
+                </button>
+            </div>
+
+            <div class="settings-content">
+                <div class="settings-navigation">
+                    <button class="nav-item active" data-category="audio">
+                        <span class="nav-icon">🔊</span>
+                        <span>音效设置</span>
+                    </button>
+                    <button class="nav-item" data-category="game">
+                        <span class="nav-icon">🎮</span>
+                        <span>游戏设置</span>
+                    </button>
+                    <button class="nav-item" data-category="controls">
+                        <span class="nav-icon">🎯</span>
+                        <span>控制设置</span>
+                    </button>
+                    <button class="nav-item" data-category="display">
+                        <span class="nav-icon">🎨</span>
+                        <span>显示设置</span>
+                    </button>
+                </div>
+
+                <div class="settings-panel">
+                    <div id="audioSettings" class="category-panel active">
+                        <div class="panel-title">
+                            <span>🔊</span>
+                            <span>音效设置</span>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-label">启用音效</div>
+                            <div class="setting-description">开启或关闭游戏音效</div>
+                            <div class="setting-control">
+                                <div class="toggle-switch" id="audioEnabled" onclick="toggleSetting('audioEnabled')">
+                                    <div class="toggle-slider"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-label">音效音量</div>
+                            <div class="setting-description">调整游戏音效的音量大小</div>
+                            <div class="setting-control">
+                                <div class="slider-container">
+                                    <input type="range" class="slider" id="soundVolume" min="0" max="100" value="80" oninput="updateSliderValue('soundVolume')">
+                                    <div class="slider-value">80</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-label">背景音乐音量</div>
+                            <div class="setting-description">调整背景音乐的音量大小</div>
+                            <div class="setting-control">
+                                <div class="slider-container">
+                                    <input type="range" class="slider" id="musicVolume" min="0" max="100" value="60" oninput="updateSliderValue('musicVolume')">
+                                    <div class="slider-value">60</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="panel-actions">
+                            <button class="action-button reset-button" onclick="resetCategory('audio')">
+                                重置分类
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="gameSettings" class="category-panel">
+                        <div class="panel-title">
+                            <span>🎮</span>
+                            <span>游戏设置</span>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-label">游戏难度</div>
+                            <div class="setting-description">选择游戏的难度级别</div>
+                            <div class="setting-control">
+                                <select class="select-control" id="gameDifficulty" onchange="updateGameDifficulty()">
+                                    <option value="EASY">简单</option>
+                                    <option value="NORMAL" selected>普通</option>
+                                    <option value="HARD">困难</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-label">游戏速度</div>
+                            <div class="setting-description">调整游戏的运行速度</div>
+                            <div class="setting-control">
+                                <div class="slider-container">
+                                    <input type="range" class="slider" id="gameSpeed" min="0.5" max="2.0" step="0.1" value="1.0" oninput="updateSliderValue('gameSpeed')">
+                                    <div class="slider-value">1.0</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-label">分数倍率</div>
+                            <div class="setting-description">调整分数计算的倍率</div>
+                            <div class="setting-control">
+                                <div class="slider-container">
+                                    <input type="range" class="slider" id="scoreMultiplier" min="0.5" max="3.0" step="0.1" value="1.0" oninput="updateSliderValue('scoreMultiplier')">
+                                    <div class="slider-value">1.0</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="panel-actions">
+                            <button class="action-button reset-button" onclick="resetCategory('game')">
+                                重置分类
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="controlsSettings" class="category-panel">
+                        <div class="panel-title">
+                            <span>🎯</span>
+                            <span>控制设置</span>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-label">触摸灵敏度</div>
+                            <div class="setting-description">调整移动端触摸操作的灵敏度</div>
+                            <div class="setting-control">
+                                <div class="slider-container">
+                                    <input type="range" class="slider" id="touchSensitivity" min="0.5" max="2.0" step="0.1" value="1.0" oninput="updateSliderValue('touchSensitivity')">
+                                    <div class="slider-value">1.0</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="panel-actions">
+                            <button class="action-button reset-button" onclick="resetCategory('controls')">
+                                重置分类
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="displaySettings" class="category-panel">
+                        <div class="panel-title">
+                            <span>🎨</span>
+                            <span>显示设置</span>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-label">显示网格</div>
+                            <div class="setting-description">在游戏区域显示网格线</div>
+                            <div class="setting-control">
+                                <div class="toggle-switch" id="showGrid" onclick="toggleSetting('showGrid')">
+                                    <div class="toggle-slider"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-label">动画速度</div>
+                            <div class="setting-description">调整界面动画的播放速度</div>
+                            <div class="setting-control">
+                                <div class="slider-container">
+                                    <input type="range" class="slider" id="animationSpeed" min="0.5" max="2.0" step="0.1" value="1.0" oninput="updateSliderValue('animationSpeed')">
+                                    <div class="slider-value">1.0</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-label">界面主题</div>
+                            <div class="setting-description">选择界面的主题样式</div>
+                            <div class="setting-control">
+                                <select class="select-control" id="theme" onchange="updateTheme()">
+                                    <option value="light">浅色</option>
+                                    <option value="dark">深色</option>
+                                    <option value="auto" selected>自动</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="panel-actions">
+                            <button class="action-button reset-button" onclick="resetCategory('display')">
+                                重置分类
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 设置系统功能
+        let gameSettings = {
+            audio: {
+                enabled: true,
+                soundVolume: 80,
+                musicVolume: 60
+            },
+            game: {
+                difficulty: 'NORMAL',
+                speed: 1.0,
+                scoreMultiplier: 1.0
+            },
+            controls: {
+                touchSensitivity: 1.0
+            },
+            display: {
+                showGrid: false,
+                animationSpeed: 1.0,
+                theme: 'auto'
+            }
+        };
+
+        const defaultSettings = JSON.parse(JSON.stringify(gameSettings));
+
+        function loadSettings() {
+            const saved = localStorage.getItem('snake-game-settings');
+            if (saved) {
+                try {
+                    gameSettings = JSON.parse(saved);
+                    updateSettingsUI();
+                } catch (e) {
+                    console.error('加载设置失败:', e);
+                }
+            }
+        }
+
+        function saveSettings() {
+            localStorage.setItem('snake-game-settings', JSON.stringify(gameSettings));
+        }
+
+        function updateSettingsUI() {
+            // 音效设置
+            document.getElementById('audioEnabled').classList.toggle('active', gameSettings.audio.enabled);
+            document.getElementById('soundVolume').value = gameSettings.audio.soundVolume;
+            document.getElementById('musicVolume').value = gameSettings.audio.musicVolume;
+            
+            // 游戏设置
+            document.getElementById('gameDifficulty').value = gameSettings.game.difficulty;
+            document.getElementById('gameSpeed').value = gameSettings.game.speed;
+            document.getElementById('scoreMultiplier').value = gameSettings.game.scoreMultiplier;
+            
+            // 控制设置
+            document.getElementById('touchSensitivity').value = gameSettings.controls.touchSensitivity;
+            
+            // 显示设置
+            document.getElementById('showGrid').classList.toggle('active', gameSettings.display.showGrid);
+            document.getElementById('animationSpeed').value = gameSettings.display.animationSpeed;
+            document.getElementById('theme').value = gameSettings.display.theme;
+            
+            // 更新滑块显示值
+            updateAllSliderValues();
+        }
+
+        function updateAllSliderValues() {
+            const sliders = ['soundVolume', 'musicVolume', 'gameSpeed', 'scoreMultiplier', 'touchSensitivity', 'animationSpeed'];
+            sliders.forEach(id => {
+                const slider = document.getElementById(id);
+                const valueDisplay = slider.nextElementSibling;
+                if (valueDisplay && valueDisplay.classList.contains('slider-value')) {
+                    valueDisplay.textContent = slider.value;
+                }
+            });
+        }
+
+        function setupSettingsNavigation() {
+            const navItems = document.querySelectorAll('.nav-item');
+            const panels = document.querySelectorAll('.category-panel');
+            
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const category = item.dataset.category;
+                    
+                    // 更新导航状态
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    item.classList.add('active');
+                    
+                    // 更新面板显示
+                    panels.forEach(panel => panel.classList.remove('active'));
+                    document.getElementById(category + 'Settings').classList.add('active');
+                });
+            });
+        }
+
+        function toggleSetting(settingId) {
+            const toggle = document.getElementById(settingId);
+            toggle.classList.toggle('active');
+            
+            // 更新设置值
+            if (settingId === 'audioEnabled') {
+                gameSettings.audio.enabled = toggle.classList.contains('active');
+            } else if (settingId === 'showGrid') {
+                gameSettings.display.showGrid = toggle.classList.contains('active');
+            }
+            
+            saveSettings();
+        }
+
+        function updateSliderValue(sliderId) {
+            const slider = document.getElementById(sliderId);
+            const valueDisplay = slider.nextElementSibling;
+            if (valueDisplay && valueDisplay.classList.contains('slider-value')) {
+                valueDisplay.textContent = slider.value;
+            }
+            
+            // 更新设置值
+            const value = parseFloat(slider.value);
+            if (sliderId === 'soundVolume') {
+                gameSettings.audio.soundVolume = value;
+            } else if (sliderId === 'musicVolume') {
+                gameSettings.audio.musicVolume = value;
+            } else if (sliderId === 'gameSpeed') {
+                gameSettings.game.speed = value;
+            } else if (sliderId === 'scoreMultiplier') {
+                gameSettings.game.scoreMultiplier = value;
+            } else if (sliderId === 'touchSensitivity') {
+                gameSettings.controls.touchSensitivity = value;
+            } else if (sliderId === 'animationSpeed') {
+                gameSettings.display.animationSpeed = value;
+            }
+            
+            saveSettings();
+        }
+
+        function updateGameDifficulty() {
+            const difficulty = document.getElementById('gameDifficulty').value;
+            gameSettings.game.difficulty = difficulty;
+            saveSettings();
+        }
+
+        function updateTheme() {
+            const theme = document.getElementById('theme').value;
+            gameSettings.display.theme = theme;
+            
+            // 应用主题（这里可以扩展主题切换逻辑）
+            applyTheme(theme);
+            
+            saveSettings();
+        }
+
+        function applyTheme(theme) {
+            // 简单的主题切换示例
+            if (theme === 'dark') {
+                document.body.style.background = 'linear-gradient(135deg, #2c3e50 0%, #34495e 100%)';
+            } else if (theme === 'light') {
+                document.body.style.background = 'linear-gradient(135deg, #74b9ff 0%, #0984e3 100%)';
+            } else {
+                document.body.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+            }
+        }
+
+        function resetCategory(category) {
+            const categoryNames = {
+                'audio': '音效',
+                'game': '游戏',
+                'controls': '控制',
+                'display': '显示'
+            };
+            
+            if (confirm(`确定要重置${categoryNames[category]}设置吗？`)) {
+                // 重置到默认值
+                gameSettings[category] = JSON.parse(JSON.stringify(defaultSettings[category]));
+                
+                // 更新UI
+                updateSettingsUI();
+                
+                saveSettings();
+            }
+        }
+
+        function backToGame() {
+            window.location.href = 'game.html';
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSettings();
+            setupSettingsNavigation();
+        });
+    </script>
+</body>
+</html>

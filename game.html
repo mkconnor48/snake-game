@@ -22,110 +22,8 @@
             overflow-x: hidden;
         }
 
-        .app-container {
-            width: 100%;
-            height: 100vh;
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        /* 主菜单样式 */
-        .main-menu {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 2rem;
-            animation: fadeIn 0.6s ease-out;
-        }
-
-        .menu-card {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border-radius: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 2rem;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-            text-align: center;
-        }
-
-        .game-title {
-            font-size: 3rem;
-            font-weight: 700;
-            color: white;
-            margin-bottom: 2rem;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
-        }
-
-        .menu-buttons {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-            align-items: center;
-        }
-
-        .menu-button {
-            width: 250px;
-            padding: 15px 24px;
-            border: none;
-            border-radius: 8px;
-            font-size: 18px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            color: white;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .menu-button::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-            transition: left 0.5s;
-        }
-
-        .menu-button:hover::before {
-            left: 100%;
-        }
-
-        .menu-button:hover {
-            transform: translateY(-2px);
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-        }
-
-        .btn-primary:hover {
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
-        }
-
-        .btn-secondary {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            box-shadow: 0 4px 15px rgba(240, 147, 251, 0.4);
-        }
-
-        .btn-secondary:hover {
-            box-shadow: 0 6px 20px rgba(240, 147, 251, 0.6);
-        }
-
-        .btn-danger {
-            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
-            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
-        }
-
-        /* 游戏页面样式 */
         .game-page {
-            display: none;
+            display: flex;
             flex-direction: column;
             align-items: center;
             max-width: 900px;
@@ -200,6 +98,7 @@
         .game-header {
             display: flex;
             justify-content: space-between;
+            align-items: center;
             width: 100%;
             max-width: 600px;
             margin-bottom: 20px;
@@ -209,6 +108,31 @@
             border-radius: 16px;
             border: 1px solid rgba(255, 255, 255, 0.2);
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .settings-button {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .settings-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
         }
 
         .score-display {
@@ -276,6 +200,33 @@
             transform: translateY(-2px);
         }
 
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 4px 15px rgba(240, 147, 251, 0.4);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 6px 20px rgba(240, 147, 251, 0.6);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            box-shadow: 0 4px 15px rgba(250, 112, 154, 0.4);
+        }
+
+        .btn-warning:hover {
+            box-shadow: 0 6px 20px rgba(250, 112, 154, 0.6);
+        }
+
         .game-status {
             margin-top: 20px;
             padding: 15px 25px;
@@ -322,10 +273,6 @@
             font-weight: bold;
         }
 
-        .hidden {
-            display: none !important;
-        }
-
         .pulse {
             animation: pulse 2s infinite;
         }
@@ -351,16 +298,6 @@
         }
 
         @media (max-width: 768px) {
-            .game-title {
-                font-size: 2rem;
-            }
-            
-            .menu-button {
-                width: 200px;
-                font-size: 16px;
-                padding: 12px;
-            }
-            
             .game-header {
                 padding: 15px;
                 flex-wrap: wrap;
@@ -370,82 +307,74 @@
             .score-display {
                 font-size: 16px;
             }
+
+            .header-left {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .header-right {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="app-container">
-        <!-- 主菜单 -->
-        <div id="mainMenu" class="main-menu">
-            <div class="menu-card">
-                <h1 class="game-title">🐍 贪吃蛇游戏</h1>
-                
-                <div class="menu-buttons">
-                    <button class="menu-button btn-primary pulse" onclick="startGame()">
-                        🎮 开始游戏
-                    </button>
-                    <button class="menu-button btn-secondary" onclick="showSettings()">
-                        ⚙️ 游戏设置
-                    </button>
-                    <button class="menu-button btn-secondary" onclick="showCustomization()">
-                        🎨 皮肤定制
-                    </button>
-                    <button class="menu-button btn-danger" onclick="quitGame()">
-                        🚪 退出游戏
-                    </button>
-                </div>
+    <div class="game-page">
+        <button class="back-button" onclick="backToMenu()">🏠 返回主菜单</button>
+        
+        <div class="game-container">
+            <div class="difficulty-selector">
+                <label for="difficulty">难度选择: </label>
+                <select id="difficulty" onchange="changeDifficulty()">
+                    <option value="EASY">简单</option>
+                    <option value="NORMAL" selected>普通</option>
+                    <option value="HARD">困难</option>
+                </select>
             </div>
-        </div>
 
-        <!-- 游戏页面 -->
-        <div id="gamePage" class="game-page">
-            <button class="back-button" onclick="backToMenu()">🏠 返回主菜单</button>
-            
-            <div class="game-container">
-                <div class="difficulty-selector">
-                    <label for="difficulty">难度选择: </label>
-                    <select id="difficulty" onchange="changeDifficulty()">
-                        <option value="EASY">简单</option>
-                        <option value="NORMAL" selected>普通</option>
-                        <option value="HARD">困难</option>
-                    </select>
-                </div>
-
-                <div class="game-header">
+            <div class="game-header">
+                <div class="header-left">
+                    <button class="settings-button" onclick="showSettings()">
+                        ⚙️ 设置
+                    </button>
                     <div class="score-display">分数: <span id="score">0</span></div>
+                </div>
+                <div class="header-right">
                     <div class="score-display">最高分: <span id="highScore">0</span></div>
                     <div class="score-display">速度: <span id="speed">5</span></div>
                     <div class="score-display">食物: <span id="foodCount">0</span></div>
                 </div>
+            </div>
 
-                <div class="game-canvas-container">
-                    <canvas id="gameCanvas"></canvas>
-                    <div class="fps-counter">FPS: <span id="fps">60</span></div>
-                </div>
+            <div class="game-canvas-container">
+                <canvas id="gameCanvas"></canvas>
+                <div class="fps-counter">FPS: <span id="fps">60</span></div>
+            </div>
 
-                <div class="game-controls">
-                    <button class="control-button btn-primary pulse" onclick="game.startGame()">
-                        🎮 开始游戏
-                    </button>
-                    <button class="control-button btn-secondary" onclick="game.togglePause()">
-                        ⏸️ 暂停/继续
-                    </button>
-                    <button class="control-button btn-warning" onclick="game.restartGame()">
-                        🔄 重新开始
-                    </button>
-                </div>
+            <div class="game-controls">
+                <button class="control-button btn-primary pulse" onclick="game.startGame()">
+                    🎮 开始游戏
+                </button>
+                <button class="control-button btn-secondary" onclick="game.togglePause()">
+                    ⏸️ 暂停/继续
+                </button>
+                <button class="control-button btn-warning" onclick="game.restartGame()">
+                    🔄 重新开始
+                </button>
+            </div>
 
-                <div class="game-status" id="gameStatus">
-                    准备开始游戏
-                </div>
+            <div class="game-status" id="gameStatus">
+                准备开始游戏
+            </div>
 
-                <div class="instructions">
-                    <strong>🎮 操作说明:</strong><br>
-                    ⬆️⬇️⬅️➡️ 方向键控制移动<br>
-                    ⏸️ 空格键暂停/继续<br>
-                    🔄 R键重新开始<br>
-                    📱 支持触摸滑动控制
-                </div>
+            <div class="instructions">
+                <strong>🎮 操作说明:</strong><br>
+                ⬆️⬇️⬅️➡️ 方向键控制移动<br>
+                ⏸️ 空格键暂停/继续<br>
+                🔄 R键重新开始<br>
+                📱 支持触摸滑动控制
             </div>
         </div>
     </div>
@@ -480,6 +409,7 @@
                 this.fps = 60;
                 this.lastFrameTime = 0;
                 this.animationId = null;
+                this.showGrid = false; // 默认不显示网格
                 
                 // 倒计时相关
                 this.countdown = 3;
@@ -489,6 +419,7 @@
                 this.setupEventListeners();
                 this.generateFood();
                 this.loadHighScore();
+                this.loadSettings();
                 
                 // 开始倒计时
                 console.log('构造函数：游戏初始化完成', {countdown: this.countdown, gameState: this.gameState});
@@ -834,19 +765,21 @@
                 this.ctx.fillStyle = '#fafafa';
                 this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
-                // 绘制网格
-                this.ctx.strokeStyle = '#e0e0e0';
-                this.ctx.lineWidth = 1;
-                for (let i = 0; i <= this.gridSize; i++) {
-                    this.ctx.beginPath();
-                    this.ctx.moveTo(i * this.cellSize, 0);
-                    this.ctx.lineTo(i * this.cellSize, this.canvas.height);
-                    this.ctx.stroke();
+                // 绘制网格（如果启用）
+                if (this.showGrid !== false) {
+                    this.ctx.strokeStyle = '#e0e0e0';
+                    this.ctx.lineWidth = 1;
+                    for (let i = 0; i <= this.gridSize; i++) {
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(i * this.cellSize, 0);
+                        this.ctx.lineTo(i * this.cellSize, this.canvas.height);
+                        this.ctx.stroke();
 
-                    this.ctx.beginPath();
-                    this.ctx.moveTo(0, i * this.cellSize);
-                    this.ctx.lineTo(this.canvas.width, i * this.cellSize);
-                    this.ctx.stroke();
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(0, i * this.cellSize);
+                        this.ctx.lineTo(this.canvas.width, i * this.cellSize);
+                        this.ctx.stroke();
+                    }
                 }
 
                 // 绘制食物
@@ -942,43 +875,37 @@
             saveHighScore() {
                 localStorage.setItem('snake-high-score', this.highScore.toString());
             }
-        }
 
-        // 页面导航函数
-        function showPage(pageId) {
-            document.getElementById('mainMenu').style.display = 'none';
-            document.getElementById('gamePage').style.display = 'none';
-            
-            if (pageId === 'menu') {
-                document.getElementById('mainMenu').style.display = 'flex';
-            } else if (pageId === 'game') {
-                document.getElementById('gamePage').style.display = 'flex';
-                if (!window.game) {
-                    window.game = new SimpleSnakeGame();
+            loadSettings() {
+                const saved = localStorage.getItem('snake-game-settings');
+                if (saved) {
+                    try {
+                        const settings = JSON.parse(saved);
+                        this.showGrid = settings.display?.showGrid || false;
+                        this.speed = 200 / (settings.game?.speed || 1.0);
+                        
+                        // 应用难度设置
+                        if (settings.game?.difficulty) {
+                            document.getElementById('difficulty').value = settings.game.difficulty;
+                        }
+                    } catch (e) {
+                        console.error('加载设置失败:', e);
+                    }
                 }
             }
         }
 
-        function startGame() {
-            showPage('game');
-        }
-
+        // 页面导航函数
         function backToMenu() {
-            showPage('menu');
+            window.location.href = 'index.html';
         }
 
         function showSettings() {
-            alert('设置功能开发中...');
-        }
-
-        function showCustomization() {
-            alert('皮肤定制功能开发中...');
-        }
-
-        function quitGame() {
-            if (confirm('确定要退出游戏吗？')) {
-                window.close();
+            // 暂停游戏
+            if (window.game && window.game.gameState === GameState.PLAYING) {
+                window.game.togglePause();
             }
+            window.location.href = 'settings.html';
         }
 
         function changeDifficulty() {
@@ -987,9 +914,11 @@
             }
         }
 
-        // 初始化
+        // 初始化游戏
+        let game;
         document.addEventListener('DOMContentLoaded', () => {
-            showPage('menu');
+            game = new SimpleSnakeGame();
+            window.game = game;
         });
     </script>
 </body>
