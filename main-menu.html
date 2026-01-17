@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>贪吃蛇游戏 - 主菜单</title>
+    <style>
+        /* 全局样式 - 与游戏页面保持一致 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 500px;
+            width: 100%;
+            padding: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            width: 100%;
+        }
+
+        .title {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            color: white;
+            width: 250px;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 4px 15px rgba(240, 147, 251, 0.4);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 6px 20px rgba(240, 147, 251, 0.6);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.6);
+        }
+
+        .footer {
+            margin-top: 2rem;
+            text-align: center;
+            color: white;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2rem;
+            }
+            
+            .btn {
+                width: 200px;
+                font-size: 14px;
+                padding: 12px 20px;
+            }
+            
+            .card {
+                padding: 1.5rem;
+            }
+        }
+
+        /* 动画 */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* 背景动画 */
+        @keyframes gradientShift {
+            0% {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            }
+            50% {
+                background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            }
+            100% {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            }
+        }
+
+        body {
+            animation: gradientShift 8s ease infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container fade-in">
+        <div class="card">
+            <h1 class="title">🐍 贪吃蛇游戏</h1>
+            
+            <div class="menu-buttons">
+                <button class="btn btn-primary pulse" onclick="startGame()">
+                    🎮 开始游戏
+                </button>
+                
+                <button class="btn btn-secondary" onclick="openSettings()">
+                    ⚙️ 游戏设置
+                </button>
+                
+                <button class="btn btn-secondary" onclick="openCustomization()">
+                    🎨 皮肤定制
+                </button>
+                
+                <button class="btn btn-secondary" onclick="viewScores()">
+                    🏆 排行榜
+                </button>
+                
+                <button class="btn btn-secondary" onclick="viewHelp()">
+                    ❓ 帮助
+                </button>
+                
+                <button class="btn btn-danger" onclick="quitGame()">
+                    🚪 退出游戏
+                </button>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2024 贪吃蛇游戏 | 版本 1.0.0</p>
+            <p>使用方向键控制移动，空格键暂停</p>
+        </div>
+    </div>
+
+    <script>
+        // 页面功能
+        function startGame() {
+            window.location.href = 'game-test.html';
+        }
+
+        function openSettings() {
+            alert('设置功能正在开发中...');
+        }
+
+        function openCustomization() {
+            alert('皮肤定制功能正在开发中...');
+        }
+
+        function viewScores() {
+            alert('排行榜功能正在开发中...');
+        }
+
+        function viewHelp() {
+            alert('帮助文档正在开发中...');
+        }
+
+        function quitGame() {
+            if (confirm('确定要退出游戏吗？')) {
+                if (window.confirm('真的要退出吗？再玩一会儿吧！')) {
+                    if (window.confirm('最后确认一次，真的要退出吗？')) {
+                        window.close();
+                        // 如果无法关闭窗口，则跳转到空白页
+                        window.location.href = 'about:blank';
+                    }
+                }
+            }
+        }
+
+        // 添加键盘快捷键
+        document.addEventListener('keydown', (e) => {
+            switch(e.key) {
+                case 'Enter':
+                case ' ':
+                    startGame();
+                    break;
+                case 'Escape':
+                    quitGame();
+                    break;
+            }
+        });
+
+        // 页面加载完成后的动画
+        window.addEventListener('load', () => {
+            document.querySelector('.card').classList.add('fade-in');
+        });
+    </script>
+</body>
+</html>

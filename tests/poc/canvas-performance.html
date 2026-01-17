@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canvas 渲染性能测试</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .controls {
+            margin-bottom: 20px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .stat-item {
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            min-width: 120px;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2196F3;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+        canvas {
+            border: 2px solid #333;
+            border-radius: 8px;
+            background: white;
+            display: block;
+            margin: 0 auto;
+        }
+        .grid-size-control {
+            margin: 10px 0;
+        }
+        .grid-size-control label {
+            margin-right: 10px;
+        }
+        .grid-size-control input {
+            width: 60px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Canvas 渲染性能测试</h1>
+        
+        <div class="controls">
+            <div class="grid-size-control">
+                <label>网格大小:</label>
+                <input type="number" id="gridSize" value="20" min="10" max="30">
+                <button onclick="updateGridSize()">更新</button>
+            </div>
+            <button onclick="startTest()">开始测试</button>
+            <button onclick="stopTest()">停止测试</button>
+            <button onclick="resetStats()">重置统计</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="fps">0</div>
+                <div class="stat-label">FPS</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="avgFps">0</div>
+                <div class="stat-label">平均 FPS</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="minFps">0</div>
+                <div class="stat-label">最低 FPS</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="maxFps">0</div>
+                <div class="stat-label">最高 FPS</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="frameCount">0</div>
+                <div class="stat-label">帧数</div>
+            </div>
+        </div>
+
+        <canvas id="gameCanvas"></canvas>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let gridSize = 20;
+        let cellSize = 20;
+        let snake = [{x: 10, y: 10}];
+        let food = {x: 15, y: 15};
+        let direction = {x: 1, y: 0};
+        let isRunning = false;
+        let animationId = null;
+        
+        // 性能统计
+        let frameStats = {
+            fps: 0,
+            avgFps: 0,
+            minFps: Infinity,
+            maxFps: 0,
+            frameCount: 0,
+            lastTime: performance.now(),
+            fpsHistory: []
+        };
+
+        // 初始化 Canvas
+        function initCanvas() {
+            const canvasSize = gridSize * cellSize;
+            canvas.width = canvasSize;
+            canvas.height = canvasSize;
+        }
+
+        // 更新网格大小
+        function updateGridSize() {
+            const newSize = parseInt(document.getElementById('gridSize').value);
+            if (newSize >= 10 && newSize <= 30) {
+                gridSize = newSize;
+                initCanvas();
+                resetGame();
+            }
+        }
+
+        // 重置游戏
+        function resetGame() {
+            snake = [{x: Math.floor(gridSize/2), y: Math.floor(gridSize/2)}];
+            food = {
+                x: Math.floor(Math.random() * gridSize),
+                y: Math.floor(Math.random() * gridSize)
+            };
+            direction = {x: 1, y: 0};
+        }
+
+        // 绘制网格
+        function drawGrid() {
+            ctx.strokeStyle = '#e0e0e0';
+            ctx.lineWidth = 1;
+            
+            for (let i = 0; i <= gridSize; i++) {
+                // 垂直线
+                ctx.beginPath();
+                ctx.moveTo(i * cellSize, 0);
+                ctx.lineTo(i * cellSize, canvas.height);
+                ctx.stroke();
+                
+                // 水平线
+                ctx.beginPath();
+                ctx.moveTo(0, i * cellSize);
+                ctx.lineTo(canvas.width, i * cellSize);
+                ctx.stroke();
+            }
+        }
+
+        // 绘制蛇
+        function drawSnake() {
+            snake.forEach((segment, index) => {
+                ctx.fillStyle = index === 0 ? '#4CAF50' : '#8BC34A';
+                ctx.fillRect(
+                    segment.x * cellSize + 2,
+                    segment.y * cellSize + 2,
+                    cellSize - 4,
+                    cellSize - 4
+                );
+            });
+        }
+
+        // 绘制食物
+        function drawFood() {
+            ctx.fillStyle = '#F44336';
+            ctx.beginPath();
+            ctx.arc(
+                food.x * cellSize + cellSize / 2,
+                food.y * cellSize + cellSize / 2,
+                cellSize / 2 - 2,
+                0,
+                Math.PI * 2
+            );
+            ctx.fill();
+        }
+
+        // 更新游戏逻辑
+        function updateGame() {
+            // 移动蛇头
+            const head = {x: snake[0].x + direction.x, y: snake[0].y + direction.y};
+            
+            // 边界检测
+            if (head.x < 0 || head.x >= gridSize || head.y < 0 || head.y >= gridSize) {
+                // 重置位置
+                head.x = Math.max(0, Math.min(gridSize - 1, head.x));
+                head.y = Math.max(0, Math.min(gridSize - 1, head.y));
+            }
+            
+            snake.unshift(head);
+            
+            // 检查是否吃到食物
+            if (head.x === food.x && head.y === food.y) {
+                food = {
+                    x: Math.floor(Math.random() * gridSize),
+                    y: Math.floor(Math.random() * gridSize)
+                };
+            } else {
+                snake.pop();
+            }
+        }
+
+        // 更新性能统计
+        function updateStats() {
+            const now = performance.now();
+            const delta = now - frameStats.lastTime;
+            
+            if (delta > 0) {
+                frameStats.fps = Math.round(1000 / delta);
+                frameStats.fpsHistory.push(frameStats.fps);
+                
+                // 保持最近100帧的历史
+                if (frameStats.fpsHistory.length > 100) {
+                    frameStats.fpsHistory.shift();
+                }
+                
+                // 计算平均FPS
+                frameStats.avgFps = Math.round(
+                    frameStats.fpsHistory.reduce((a, b) => a + b, 0) / frameStats.fpsHistory.length
+                );
+                
+                // 更新最小和最大FPS
+                frameStats.minFps = Math.min(frameStats.minFps, frameStats.fps);
+                frameStats.maxFps = Math.max(frameStats.maxFps, frameStats.fps);
+                
+                frameStats.frameCount++;
+            }
+            
+            frameStats.lastTime = now;
+            
+            // 更新显示
+            document.getElementById('fps').textContent = frameStats.fps;
+            document.getElementById('avgFps').textContent = frameStats.avgFps;
+            document.getElementById('minFps').textContent = frameStats.minFps === Infinity ? 0 : frameStats.minFps;
+            document.getElementById('maxFps').textContent = frameStats.maxFps;
+            document.getElementById('frameCount').textContent = frameStats.frameCount;
+        }
+
+        // 游戏循环
+        function gameLoop() {
+            if (!isRunning) return;
+            
+            // 清空画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 绘制游戏元素
+            drawGrid();
+            drawFood();
+            drawSnake();
+            
+            // 更新游戏逻辑
+            updateGame();
+            
+            // 更新性能统计
+            updateStats();
+            
+            // 继续循环
+            animationId = requestAnimationFrame(gameLoop);
+        }
+
+        // 开始测试
+        function startTest() {
+            if (isRunning) return;
+            
+            isRunning = true;
+            frameStats.lastTime = performance.now();
+            gameLoop();
+        }
+
+        // 停止测试
+        function stopTest() {
+            isRunning = false;
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+        }
+
+        // 重置统计
+        function resetStats() {
+            frameStats = {
+                fps: 0,
+                avgFps: 0,
+                minFps: Infinity,
+                maxFps: 0,
+                frameCount: 0,
+                lastTime: performance.now(),
+                fpsHistory: []
+            };
+            
+            document.getElementById('fps').textContent = '0';
+            document.getElementById('avgFps').textContent = '0';
+            document.getElementById('minFps').textContent = '0';
+            document.getElementById('maxFps').textContent = '0';
+            document.getElementById('frameCount').textContent = '0';
+            
+            resetGame();
+        }
+
+        // 键盘控制
+        document.addEventListener('keydown', (e) => {
+            switch(e.key) {
+                case 'ArrowUp':
+                    if (direction.y === 0) {
+                        direction = {x: 0, y: -1};
+                    }
+                    break;
+                case 'ArrowDown':
+                    if (direction.y === 0) {
+                        direction = {x: 0, y: 1};
+                    }
+                    break;
+                case 'ArrowLeft':
+                    if (direction.x === 0) {
+                        direction = {x: -1, y: 0};
+                    }
+                    break;
+                case 'ArrowRight':
+                    if (direction.x === 0) {
+                        direction = {x: 1, y: 0};
+                    }
+                    break;
+            }
+        });
+
+        // 初始化
+        initCanvas();
+        resetGame();
+        drawGrid();
+        drawFood();
+        drawSnake();
+    </script>
+</body>
+</html>

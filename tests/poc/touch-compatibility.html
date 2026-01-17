@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>触摸控制兼容性测试</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .touch-area {
+            width: 400px;
+            height: 400px;
+            background: white;
+            border: 2px solid #333;
+            border-radius: 8px;
+            margin: 20px auto;
+            position: relative;
+            overflow: hidden;
+            touch-action: none;
+        }
+        .direction-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+            font-weight: bold;
+            color: #2196F3;
+            text-align: center;
+        }
+        .touch-point {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 0, 0, 0.5);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+        .control-modes {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .mode-button {
+            padding: 10px 20px;
+            background: #e0e0e0;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .mode-button.active {
+            background: #2196F3;
+            color: white;
+        }
+        .joystick-area {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 120px;
+            height: 120px;
+            background: rgba(33, 150, 243, 0.1);
+            border: 2px solid #2196F3;
+            border-radius: 50%;
+            display: none;
+        }
+        .joystick-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 40px;
+            height: 40px;
+            background: #2196F3;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .joystick-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            background: #fff;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.1s ease;
+        }
+        .stats {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 4px;
+        }
+        .instructions {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .device-info {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        button {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #1976D2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>触摸控制兼容性测试</h1>
+        
+        <div class="instructions">
+            <h3>测试说明</h3>
+            <p><strong>滑动模式:</strong> 在游戏区域进行触摸滑动操作</p>
+            <p><strong>轮盘模式:</strong> 使用右下角虚拟轮盘控制方向</p>
+            <p><strong>键盘模式:</strong> 使用方向键控制（桌面端）</p>
+            <p>测试不同控制方式的准确性和响应性</p>
+        </div>
+
+        <div class="control-modes">
+            <button class="mode-button active" onclick="setControlMode('swipe')">滑动模式</button>
+            <button class="mode-button" onclick="setControlMode('joystick')">轮盘模式</button>
+            <button class="mode-button" onclick="setControlMode('keyboard')">键盘模式</button>
+        </div>
+
+        <div class="device-info">
+            <h3>设备信息</h3>
+            <div id="deviceInfo">正在检测...</div>
+        </div>
+
+        <div class="touch-area" id="touchArea">
+            <div class="direction-indicator" id="directionIndicator">←</div>
+            <div class="joystick-area" id="joystickArea">
+                <div class="joystick-center"></div>
+                <div class="joystick-indicator" id="joystickIndicator"></div>
+            </div>
+        </div>
+
+        <div class="stats">
+            <h3>触摸统计</h3>
+            <div class="stat-row">
+                <span>总触摸次数:</span>
+                <span id="totalTouches">0</span>
+            </div>
+            <div class="stat-row">
+                <span>有效滑动:</span>
+                <span id="validSwipes">0</span>
+            </div>
+            <div class="stat-row">
+                <span>误触次数:</span>
+                <span id="invalidTouches">0</span>
+            </div>
+            <div class="stat-row">
+                <span>方向识别准确率:</span>
+                <span id="accuracy">0%</span>
+            </div>
+            <div class="stat-row">
+                <span>平均响应时间:</span>
+                <span id="avgResponseTime">0ms</span>
+            </div>
+            <div class="stat-row">
+                <span>最后方向:</span>
+                <span id="lastDirection">无</span>
+            </div>
+        </div>
+
+        <div style="text-align: center;">
+            <button onclick="resetStats()">重置统计</button>
+            <button onclick="clearTouchPoints()">清除触摸点</button>
+        </div>
+    </div>
+
+    <script>
+        const touchArea = document.getElementById('touchArea');
+        const directionIndicator = document.getElementById('directionIndicator');
+        const joystickArea = document.getElementById('joystickArea');
+        const joystickIndicator = document.getElementById('joystickIndicator');
+        
+        // 控制模式
+        let controlMode = 'swipe'; // 'swipe', 'joystick', 'keyboard'
+        
+        // 触摸统计
+        let touchStats = {
+            totalTouches: 0,
+            validSwipes: 0,
+            invalidTouches: 0,
+            responseTimes: [],
+            lastDirection: '无'
+        };
+
+        // 触摸状态
+        let touchState = {
+            isTouching: false,
+            startX: 0,
+            startY: 0,
+            startTime: 0,
+            touchPoints: []
+        };
+
+        // 轮盘状态
+        let joystickState = {
+            isActive: false,
+            centerX: 60,
+            centerY: 60,
+            maxRadius: 50
+        };
+
+        // 方向配置
+        const DIRECTIONS = {
+            UP: { symbol: '↑', angle: -90, threshold: 45 },
+            DOWN: { symbol: '↓', angle: 90, threshold: 45 },
+            LEFT: { symbol: '←', angle: 180, threshold: 45 },
+            RIGHT: { symbol: '→', angle: 0, threshold: 45 }
+        };
+
+        // 设置控制模式
+        function setControlMode(mode) {
+            controlMode = mode;
+            
+            // 更新按钮状态
+            document.querySelectorAll('.mode-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // 显示/隐藏轮盘
+            if (mode === 'joystick') {
+                joystickArea.style.display = 'block';
+            } else {
+                joystickArea.style.display = 'none';
+            }
+            
+            // 重置轮盘指示器
+            if (mode !== 'joystick') {
+                resetJoystick();
+            }
+            
+            log(`切换到${mode === 'swipe' ? '滑动' : mode === 'joystick' ? '轮盘' : '键盘'}模式`);
+        }
+
+        // 重置轮盘
+        function resetJoystick() {
+            joystickIndicator.style.transform = 'translate(-50%, -50%)';
+            joystickState.isActive = false;
+        }
+
+        // 更新轮盘指示器
+        function updateJoystick(x, y) {
+            const rect = joystickArea.getBoundingClientRect();
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            
+            const deltaX = x - centerX;
+            const deltaY = y - centerY;
+            const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+            const maxDistance = joystickState.maxRadius;
+            
+            let indicatorX = deltaX;
+            let indicatorY = deltaY;
+            
+            if (distance > maxDistance) {
+                const ratio = maxDistance / distance;
+                indicatorX *= ratio;
+                indicatorY *= ratio;
+            }
+            
+            joystickIndicator.style.transform = `translate(calc(-50% + ${indicatorX}px), calc(-50% + ${indicatorY}px))`;
+            
+            // 计算方向
+            if (distance > 20) {
+                const angle = Math.atan2(deltaY, deltaX) * 180 / Math.PI;
+                const direction = calculateDirectionFromAngle(angle);
+                if (direction) {
+                    updateDirection(direction);
+                    touchStats.validSwipes++;
+                }
+            }
+        }
+
+        // 从角度计算方向
+        function calculateDirectionFromAngle(angle) {
+            let adjustedAngle = angle;
+            if (adjustedAngle < 0) adjustedAngle += 360;
+            
+            if ((adjustedAngle >= 315 || adjustedAngle < 45)) {
+                return 'RIGHT';
+            } else if (adjustedAngle >= 45 && adjustedAngle < 135) {
+                return 'DOWN';
+            } else if (adjustedAngle >= 135 && adjustedAngle < 225) {
+                return 'LEFT';
+            } else if (adjustedAngle >= 225 && adjustedAngle < 315) {
+                return 'UP';
+            }
+            return null;
+        }
+
+        // 日志记录
+        function log(message) {
+            console.log(`[触摸控制] ${message}`);
+        }
+
+        // 获取设备信息
+        function getDeviceInfo() {
+            const info = {
+                userAgent: navigator.userAgent,
+                platform: navigator.platform,
+                touchSupport: 'ontouchstart' in window,
+                maxTouchPoints: navigator.maxTouchPoints || 0,
+                vendor: navigator.vendor,
+                language: navigator.language
+            };
+            
+            // 检测设备类型
+            let deviceType = 'Unknown';
+            if (/Mobile|Android|iPhone|iPad/.test(navigator.userAgent)) {
+                deviceType = /iPad/.test(navigator.userAgent) ? 'Tablet' : 'Mobile';
+            } else if (/Desktop/.test(navigator.userAgent) || !/Mobile|Android|iPhone|iPad/.test(navigator.userAgent)) {
+                deviceType = 'Desktop';
+            }
+            
+            // 检测浏览器
+            let browser = 'Unknown';
+            if (/Chrome/.test(navigator.userAgent)) {
+                browser = 'Chrome';
+            } else if (/Safari/.test(navigator.userAgent)) {
+                browser = 'Safari';
+            } else if (/Firefox/.test(navigator.userAgent)) {
+                browser = 'Firefox';
+            } else if (/Edge/.test(navigator.userAgent)) {
+                browser = 'Edge';
+            }
+            
+            return {
+                ...info,
+                deviceType,
+                browser,
+                screenWidth: screen.width,
+                screenHeight: screen.height,
+                windowWidth: window.innerWidth,
+                windowHeight: window.innerHeight
+            };
+        }
+
+        // 显示设备信息
+        function displayDeviceInfo() {
+            const info = getDeviceInfo();
+            const infoHtml = `
+                <p><strong>设备类型:</strong> ${info.deviceType}</p>
+                <p><strong>浏览器:</strong> ${info.browser}</p>
+                <p><strong>触摸支持:</strong> ${info.touchSupport ? '是' : '否'}</p>
+                <p><strong>最大触摸点:</strong> ${info.maxTouchPoints}</p>
+                <p><strong>屏幕尺寸:</strong> ${info.screenWidth}x${info.screenHeight}</p>
+                <p><strong>窗口尺寸:</strong> ${info.windowWidth}x${info.windowHeight}</p>
+                <p><strong>用户代理:</strong> ${info.userAgent.substring(0, 50)}...</p>
+            `;
+            document.getElementById('deviceInfo').innerHTML = infoHtml;
+        }
+
+        // 计算滑动方向
+        function calculateDirection(deltaX, deltaY) {
+            const angle = Math.atan2(deltaY, deltaX) * 180 / Math.PI;
+            
+            // 调整角度范围到 0-360
+            let adjustedAngle = angle;
+            if (adjustedAngle < 0) adjustedAngle += 360;
+            
+            // 判断方向
+            if ((adjustedAngle >= 315 || adjustedAngle < 45) && Math.abs(deltaX) > 30) {
+                return 'RIGHT';
+            } else if (adjustedAngle >= 45 && adjustedAngle < 135 && Math.abs(deltaY) > 30) {
+                return 'DOWN';
+            } else if (adjustedAngle >= 135 && adjustedAngle < 225 && Math.abs(deltaX) > 30) {
+                return 'LEFT';
+            } else if (adjustedAngle >= 225 && adjustedAngle < 315 && Math.abs(deltaY) > 30) {
+                return 'UP';
+            }
+            
+            return null; // 无效滑动
+        }
+
+        // 添加触摸点显示
+        function addTouchPoint(x, y) {
+            const point = document.createElement('div');
+            point.className = 'touch-point';
+            point.style.left = x + 'px';
+            point.style.top = y + 'px';
+            touchArea.appendChild(point);
+            touchState.touchPoints.push(point);
+            
+            // 3秒后自动移除
+            setTimeout(() => {
+                if (point.parentNode) {
+                    point.parentNode.removeChild(point);
+                }
+                const index = touchState.touchPoints.indexOf(point);
+                if (index > -1) {
+                    touchState.touchPoints.splice(index, 1);
+                }
+            }, 3000);
+        }
+
+        // 更新方向显示
+        function updateDirection(direction) {
+            if (direction && DIRECTIONS[direction]) {
+                directionIndicator.textContent = DIRECTIONS[direction].symbol;
+                touchStats.lastDirection = DIRECTIONS[direction].symbol;
+            } else {
+                directionIndicator.textContent = '✗';
+            }
+            document.getElementById('lastDirection').textContent = touchStats.lastDirection;
+        }
+
+        // 更新统计显示
+        function updateStats() {
+            document.getElementById('totalTouches').textContent = touchStats.totalTouches;
+            document.getElementById('validSwipes').textContent = touchStats.validSwipes;
+            document.getElementById('invalidTouches').textContent = touchStats.invalidTouches;
+            
+            const accuracy = touchStats.totalTouches > 0 ? 
+                Math.round((touchStats.validSwipes / touchStats.totalTouches) * 100) : 0;
+            document.getElementById('accuracy').textContent = accuracy + '%';
+            
+            const avgResponseTime = touchStats.responseTimes.length > 0 ?
+                Math.round(touchStats.responseTimes.reduce((a, b) => a + b, 0) / touchStats.responseTimes.length) : 0;
+            document.getElementById('avgResponseTime').textContent = avgResponseTime + 'ms';
+        }
+
+        // 触摸开始
+        function handleTouchStart(e) {
+            e.preventDefault();
+            
+            const touch = e.touches[0];
+            const rect = touchArea.getBoundingClientRect();
+            const touchX = touch.clientX - rect.left;
+            const touchY = touch.clientY - rect.top;
+            
+            // 检查是否点击轮盘区域
+            if (controlMode === 'joystick') {
+                const joystickRect = joystickArea.getBoundingClientRect();
+                const joystickX = touch.clientX - joystickRect.left;
+                const joystickY = touch.clientY - joystickRect.top;
+                
+                if (joystickX >= 0 && joystickX <= joystickRect.width && 
+                    joystickY >= 0 && joystickY <= joystickRect.height) {
+                    joystickState.isActive = true;
+                    updateJoystick(joystickX, joystickY);
+                    touchStats.totalTouches++;
+                    updateStats();
+                    return;
+                }
+            }
+            
+            // 滑动模式处理
+            if (controlMode === 'swipe') {
+                touchState.isTouching = true;
+                touchState.startX = touchX;
+                touchState.startY = touchY;
+                touchState.startTime = performance.now();
+                
+                touchStats.totalTouches++;
+                
+                // 添加触摸点
+                addTouchPoint(touchState.startX, touchState.startY);
+                
+                updateStats();
+            }
+        }
+
+        // 触摸移动
+        function handleTouchMove(e) {
+            e.preventDefault();
+            
+            const touch = e.touches[0];
+            const rect = touchArea.getBoundingClientRect();
+            const touchX = touch.clientX - rect.left;
+            const touchY = touch.clientY - rect.top;
+            
+            // 轮盘模式处理
+            if (controlMode === 'joystick' && joystickState.isActive) {
+                const joystickRect = joystickArea.getBoundingClientRect();
+                const joystickX = touch.clientX - joystickRect.left;
+                const joystickY = touch.clientY - joystickRect.top;
+                updateJoystick(joystickX, joystickY);
+                return;
+            }
+            
+            // 滑动模式处理
+            if (controlMode === 'swipe' && touchState.isTouching) {
+                // 添加触摸轨迹
+                addTouchPoint(touchX, touchY);
+            }
+        }
+
+        // 触摸结束
+        function handleTouchEnd(e) {
+            e.preventDefault();
+            
+            // 轮盘模式处理
+            if (controlMode === 'joystick' && joystickState.isActive) {
+                resetJoystick();
+                return;
+            }
+            
+            // 滑动模式处理
+            if (controlMode === 'swipe' && touchState.isTouching) {
+                const touch = e.changedTouches[0];
+                const rect = touchArea.getBoundingClientRect();
+                const endX = touch.clientX - rect.left;
+                const endY = touch.clientY - rect.top;
+                
+                const deltaX = endX - touchState.startX;
+                const deltaY = endY - touchState.startY;
+                const deltaTime = performance.now() - touchState.startTime;
+                
+                // 计算方向
+                const direction = calculateDirection(deltaX, deltaY);
+                
+                if (direction) {
+                    touchStats.validSwipes++;
+                    touchStats.responseTimes.push(deltaTime);
+                    updateDirection(direction);
+                } else {
+                    touchStats.invalidTouches++;
+                    updateDirection(null);
+                }
+                
+                touchState.isTouching = false;
+                updateStats();
+            }
+        }
+
+        // 鼠标事件支持（桌面测试）
+        function handleMouseDown(e) {
+            const rect = touchArea.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            // 键盘模式不处理鼠标事件
+            if (controlMode === 'keyboard') return;
+            
+            // 检查是否点击轮盘区域
+            if (controlMode === 'joystick') {
+                const joystickRect = joystickArea.getBoundingClientRect();
+                const joystickX = e.clientX - joystickRect.left;
+                const joystickY = e.clientY - joystickRect.top;
+                
+                if (joystickX >= 0 && joystickX <= joystickRect.width && 
+                    joystickY >= 0 && joystickY <= joystickRect.height) {
+                    joystickState.isActive = true;
+                    updateJoystick(joystickX, joystickY);
+                    touchStats.totalTouches++;
+                    updateStats();
+                    return;
+                }
+            }
+            
+            // 滑动模式处理
+            if (controlMode === 'swipe') {
+                touchState.isTouching = true;
+                touchState.startX = x;
+                touchState.startY = y;
+                touchState.startTime = performance.now();
+                
+                touchStats.totalTouches++;
+                addTouchPoint(x, y);
+                updateStats();
+            }
+        }
+
+        function handleMouseMove(e) {
+            // 键盘模式不处理鼠标事件
+            if (controlMode === 'keyboard') return;
+            
+            const rect = touchArea.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            // 轮盘模式处理
+            if (controlMode === 'joystick' && joystickState.isActive) {
+                const joystickRect = joystickArea.getBoundingClientRect();
+                const joystickX = e.clientX - joystickRect.left;
+                const joystickY = e.clientY - joystickRect.top;
+                updateJoystick(joystickX, joystickY);
+                return;
+            }
+            
+            // 滑动模式处理
+            if (controlMode === 'swipe' && touchState.isTouching) {
+                addTouchPoint(x, y);
+            }
+        }
+
+        function handleMouseUp(e) {
+            // 键盘模式不处理鼠标事件
+            if (controlMode === 'keyboard') return;
+            
+            // 轮盘模式处理
+            if (controlMode === 'joystick' && joystickState.isActive) {
+                resetJoystick();
+                return;
+            }
+            
+            // 滑动模式处理
+            if (controlMode === 'swipe' && touchState.isTouching) {
+                const rect = touchArea.getBoundingClientRect();
+                const endX = e.clientX - rect.left;
+                const endY = e.clientY - rect.top;
+                
+                const deltaX = endX - touchState.startX;
+                const deltaY = endY - touchState.startY;
+                const deltaTime = performance.now() - touchState.startTime;
+                
+                const direction = calculateDirection(deltaX, deltaY);
+                
+                if (direction) {
+                    touchStats.validSwipes++;
+                    touchStats.responseTimes.push(deltaTime);
+                    updateDirection(direction);
+                } else {
+                    touchStats.invalidTouches++;
+                    updateDirection(null);
+                }
+                
+                touchState.isTouching = false;
+                updateStats();
+            }
+        }
+
+        // 键盘事件处理
+        function handleKeyDown(e) {
+            if (controlMode !== 'keyboard') return;
+            
+            let direction = null;
+            switch(e.key) {
+                case 'ArrowUp':
+                    direction = 'UP';
+                    break;
+                case 'ArrowDown':
+                    direction = 'DOWN';
+                    break;
+                case 'ArrowLeft':
+                    direction = 'LEFT';
+                    break;
+                case 'ArrowRight':
+                    direction = 'RIGHT';
+                    break;
+            }
+            
+            if (direction) {
+                e.preventDefault();
+                touchStats.totalTouches++;
+                touchStats.validSwipes++;
+                touchStats.responseTimes.push(50); // 模拟键盘响应时间
+                updateDirection(direction);
+                updateStats();
+            }
+        }
+
+        // 重置统计
+        function resetStats() {
+            touchStats = {
+                totalTouches: 0,
+                validSwipes: 0,
+                invalidTouches: 0,
+                responseTimes: [],
+                lastDirection: '无'
+            };
+            updateStats();
+            updateDirection(null);
+        }
+
+        // 清除触摸点
+        function clearTouchPoints() {
+            touchState.touchPoints.forEach(point => {
+                if (point.parentNode) {
+                    point.parentNode.removeChild(point);
+                }
+            });
+            touchState.touchPoints = [];
+        }
+
+        // 绑定事件
+        if ('ontouchstart' in window) {
+            touchArea.addEventListener('touchstart', handleTouchStart, { passive: false });
+            touchArea.addEventListener('touchmove', handleTouchMove, { passive: false });
+            touchArea.addEventListener('touchend', handleTouchEnd, { passive: false });
+        } else {
+            touchArea.addEventListener('mousedown', handleMouseDown);
+            touchArea.addEventListener('mousemove', handleMouseMove);
+            touchArea.addEventListener('mouseup', handleMouseUp);
+            touchArea.addEventListener('mouseleave', handleMouseUp);
+        }
+        
+        // 键盘事件（始终监听）
+        document.addEventListener('keydown', handleKeyDown);
+
+        // 初始化
+        displayDeviceInfo();
+        updateStats();
+    </script>
+</body>
+</html>

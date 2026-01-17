@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>屏幕适配测试</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 10px;
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .controls {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        .control-group {
+            display: inline-block;
+            margin: 5px 10px;
+        }
+        .control-group label {
+            margin-right: 5px;
+        }
+        .control-group input, .control-group select {
+            width: 80px;
+        }
+        .game-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 10px 0;
+            text-align: center;
+        }
+        .game-board {
+            display: inline-block;
+            border: 2px solid #333;
+            border-radius: 8px;
+            background: #fafafa;
+            position: relative;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+        }
+        .info-panel {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        .stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .stat-item {
+            padding: 10px;
+            background: white;
+            border-radius: 4px;
+            min-width: 100px;
+        }
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2196F3;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+        .device-info {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        button {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 2px;
+        }
+        button:hover {
+            background: #1976D2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>屏幕适配测试</h1>
+        
+        <div class="device-info">
+            <h3>设备信息</h3>
+            <div id="deviceInfo">正在检测...</div>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label>网格大小:</label>
+                <input type="number" id="gridSize" value="20" min="10" max="30">
+            </div>
+            <div class="control-group">
+                <label>最小格子尺寸:</label>
+                <input type="number" id="minCellSize" value="10" min="5" max="20">
+            </div>
+            <div class="control-group">
+                <label>容器宽度:</label>
+                <input type="number" id="containerWidth" value="400" min="200" max="800">
+            </div>
+            <div class="control-group">
+                <label>容器高度:</label>
+                <input type="number" id="containerHeight" value="400" min="200" max="800">
+            </div>
+            <div class="control-group">
+                <label>适配模式:</label>
+                <select id="adaptMode">
+                    <option value="contain">包含 (Contain)</option>
+                    <option value="cover">覆盖 (Cover)</option>
+                    <option value="fill">填充 (Fill)</option>
+                    <option value="crop">裁剪 (Crop)</option>
+                </select>
+            </div>
+            <br>
+            <button onclick="updateAdaptation()">更新适配</button>
+            <button onclick="testPreset('mobile')">移动端预设</button>
+            <button onclick="testPreset('tablet')">平板预设</button>
+            <button onclick="testPreset('desktop')">桌面预设</button>
+            <button onclick="testOrientationChange()">模拟旋转</button>
+        </div>
+
+        <div class="info-panel">
+            <h3>适配统计</h3>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="actualCellSize">0</div>
+                    <div class="stat-label">实际格子尺寸</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="boardSize">0x0</div>
+                    <div class="stat-label">游戏板尺寸</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="scaleRatio">1.0</div>
+                    <div class="stat-label">缩放比例</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="adaptStatus">未知</div>
+                    <div class="stat-label">适配状态</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="warningPanel"></div>
+
+        <div class="game-container">
+            <div class="game-board" id="gameBoard">
+                <canvas id="gameCanvas"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const gameBoard = document.getElementById('gameBoard');
+        
+        let gridSize = 20;
+        let minCellSize = 10;
+        let containerWidth = 400;
+        let containerHeight = 400;
+        let adaptMode = 'contain';
+        
+        // 模拟游戏数据
+        let snake = [{x: 10, y: 10}, {x: 9, y: 10}, {x: 8, y: 10}];
+        let food = {x: 15, y: 15};
+
+        // 获取设备信息
+        function getDeviceInfo() {
+            const info = {
+                userAgent: navigator.userAgent,
+                platform: navigator.platform,
+                screenWidth: screen.width,
+                screenHeight: screen.height,
+                windowWidth: window.innerWidth,
+                windowHeight: window.innerHeight,
+                devicePixelRatio: window.devicePixelRatio || 1,
+                orientation: screen.orientation ? screen.orientation.type : 'unknown'
+            };
+            
+            // 检测设备类型
+            let deviceType = 'Unknown';
+            if (/Mobile|Android|iPhone|iPad/.test(navigator.userAgent)) {
+                deviceType = /iPad/.test(navigator.userAgent) ? 'Tablet' : 'Mobile';
+            } else {
+                deviceType = 'Desktop';
+            }
+            
+            return { ...info, deviceType };
+        }
+
+        // 显示设备信息
+        function displayDeviceInfo() {
+            const info = getDeviceInfo();
+            const infoHtml = `
+                <p><strong>设备类型:</strong> ${info.deviceType}</p>
+                <p><strong>屏幕尺寸:</strong> ${info.screenWidth}x${info.screenHeight}</p>
+                <p><strong>窗口尺寸:</strong> ${info.windowWidth}x${info.windowHeight}</p>
+                <p><strong>像素比:</strong> ${info.devicePixelRatio}</p>
+                <p><strong>方向:</strong> ${info.orientation}</p>
+            `;
+            document.getElementById('deviceInfo').innerHTML = infoHtml;
+        }
+
+        // 计算适配参数
+        function calculateAdaptation() {
+            let cellSize, boardWidth, boardHeight, scaleRatio = 1;
+            
+            // 计算理论格子尺寸
+            const maxCellWidth = containerWidth / gridSize;
+            const maxCellHeight = containerHeight / gridSize;
+            const theoreticalCellSize = Math.min(maxCellWidth, maxCellHeight);
+            
+            // 应用最小格子尺寸限制
+            cellSize = Math.max(theoreticalCellSize, minCellSize);
+            
+            // 根据适配模式调整
+            switch (adaptMode) {
+                case 'contain':
+                    // 保持比例，完全包含在容器内
+                    cellSize = Math.min(maxCellWidth, maxCellHeight);
+                    cellSize = Math.max(cellSize, minCellSize);
+                    break;
+                    
+                case 'cover':
+                    // 保持比例，覆盖整个容器
+                    cellSize = Math.max(maxCellWidth, maxCellHeight);
+                    break;
+                    
+                case 'fill':
+                    // 填充容器，可能变形
+                    cellSize = Math.min(maxCellWidth, maxCellHeight);
+                    break;
+                    
+                case 'crop':
+                    // 固定格子尺寸，裁剪超出部分
+                    cellSize = Math.max(theoreticalCellSize, minCellSize);
+                    break;
+            }
+            
+            boardWidth = gridSize * cellSize;
+            boardHeight = gridSize * cellSize;
+            
+            // 计算缩放比例
+            scaleRatio = cellSize / 20; // 基准格子尺寸为20px
+            
+            return { cellSize, boardWidth, boardHeight, scaleRatio };
+        }
+
+        // 更新适配
+        function updateAdaptation() {
+            // 获取参数
+            gridSize = parseInt(document.getElementById('gridSize').value);
+            minCellSize = parseInt(document.getElementById('minCellSize').value);
+            containerWidth = parseInt(document.getElementById('containerWidth').value);
+            containerHeight = parseInt(document.getElementById('containerHeight').value);
+            adaptMode = document.getElementById('adaptMode').value;
+            
+            // 计算适配参数
+            const { cellSize, boardWidth, boardHeight, scaleRatio } = calculateAdaptation();
+            
+            // 更新容器尺寸
+            gameBoard.style.width = containerWidth + 'px';
+            gameBoard.style.height = containerHeight + 'px';
+            
+            // 更新Canvas尺寸
+            canvas.width = boardWidth;
+            canvas.height = boardHeight;
+            
+            // 居中Canvas
+            canvas.style.position = 'absolute';
+            canvas.style.left = '50%';
+            canvas.style.top = '50%';
+            canvas.style.transform = 'translate(-50%, -50%)';
+            
+            // 更新统计信息
+            document.getElementById('actualCellSize').textContent = Math.round(cellSize) + 'px';
+            document.getElementById('boardSize').textContent = `${Math.round(boardWidth)}x${Math.round(boardHeight)}`;
+            document.getElementById('scaleRatio').textContent = scaleRatio.toFixed(2);
+            
+            // 检查适配状态
+            const adaptStatus = checkAdaptationStatus(cellSize, boardWidth, boardHeight);
+            document.getElementById('adaptStatus').textContent = adaptStatus.text;
+            document.getElementById('adaptStatus').style.color = adaptStatus.color;
+            
+            // 显示警告信息
+            showWarnings(cellSize, boardWidth, boardHeight);
+            
+            // 重新绘制游戏
+            drawGame();
+        }
+
+        // 检查适配状态
+        function checkAdaptationStatus(cellSize, boardWidth, boardHeight) {
+            if (cellSize < minCellSize) {
+                return { text: '格子太小', color: '#f44336' };
+            } else if (boardWidth > containerWidth || boardHeight > containerHeight) {
+                return { text: '超出容器', color: '#ff9800' };
+            } else if (cellSize < 12) {
+                return { text: '可玩性差', color: '#ff9800' };
+            } else {
+                return { text: '适配良好', color: '#4caf50' };
+            }
+        }
+
+        // 显示警告信息
+        function showWarnings(cellSize, boardWidth, boardHeight) {
+            const warningPanel = document.getElementById('warningPanel');
+            let warnings = [];
+            
+            if (cellSize < minCellSize) {
+                warnings.push(`⚠️ 格子尺寸 (${Math.round(cellSize)}px) 小于最小要求 (${minCellSize}px)`);
+            }
+            
+            if (cellSize < 12) {
+                warnings.push('⚠️ 格子尺寸较小，可能影响游戏体验');
+            }
+            
+            if (boardWidth > containerWidth || boardHeight > containerHeight) {
+                warnings.push('⚠️ 游戏板超出容器范围，部分内容可能被裁剪');
+            }
+            
+            if (cellSize > 30) {
+                warnings.push('ℹ️ 格子尺寸较大，适合大屏幕设备');
+            }
+            
+            if (warnings.length === 0) {
+                warnings.push('✅ 适配参数正常，游戏体验良好');
+            }
+            
+            warningPanel.innerHTML = warnings.map(w => 
+                `<div class="${w.includes('✅') ? 'success' : 'warning'}">${w}</div>`
+            ).join('');
+        }
+
+        // 测试预设
+        function testPreset(preset) {
+            switch (preset) {
+                case 'mobile':
+                    document.getElementById('gridSize').value = 15;
+                    document.getElementById('minCellSize').value = 12;
+                    document.getElementById('containerWidth').value = 300;
+                    document.getElementById('containerHeight').value = 300;
+                    document.getElementById('adaptMode').value = 'contain';
+                    break;
+                    
+                case 'tablet':
+                    document.getElementById('gridSize').value = 20;
+                    document.getElementById('minCellSize').value = 15;
+                    document.getElementById('containerWidth').value = 500;
+                    document.getElementById('containerHeight').value = 500;
+                    document.getElementById('adaptMode').value = 'contain';
+                    break;
+                    
+                case 'desktop':
+                    document.getElementById('gridSize').value = 25;
+                    document.getElementById('minCellSize').value = 20;
+                    document.getElementById('containerWidth').value = 600;
+                    document.getElementById('containerHeight').value = 600;
+                    document.getElementById('adaptMode').value = 'contain';
+                    break;
+            }
+            
+            updateAdaptation();
+        }
+
+        // 模拟屏幕旋转
+        function testOrientationChange() {
+            const tempWidth = containerWidth;
+            containerWidth = containerHeight;
+            containerHeight = tempWidth;
+            
+            document.getElementById('containerWidth').value = containerWidth;
+            document.getElementById('containerHeight').value = containerHeight;
+            
+            updateAdaptation();
+        }
+
+        // 绘制游戏
+        function drawGame() {
+            const { cellSize } = calculateAdaptation();
+            
+            // 清空画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 绘制网格
+            ctx.strokeStyle = '#e0e0e0';
+            ctx.lineWidth = 1;
+            
+            for (let i = 0; i <= gridSize; i++) {
+                // 垂直线
+                ctx.beginPath();
+                ctx.moveTo(i * cellSize, 0);
+                ctx.lineTo(i * cellSize, canvas.height);
+                ctx.stroke();
+                
+                // 水平线
+                ctx.beginPath();
+                ctx.moveTo(0, i * cellSize);
+                ctx.lineTo(canvas.width, i * cellSize);
+                ctx.stroke();
+            }
+            
+            // 绘制蛇
+            snake.forEach((segment, index) => {
+                ctx.fillStyle = index === 0 ? '#4CAF50' : '#8BC34A';
+                ctx.fillRect(
+                    segment.x * cellSize + 2,
+                    segment.y * cellSize + 2,
+                    cellSize - 4,
+                    cellSize - 4
+                );
+            });
+            
+            // 绘制食物
+            ctx.fillStyle = '#F44336';
+            ctx.beginPath();
+            ctx.arc(
+                food.x * cellSize + cellSize / 2,
+                food.y * cellSize + cellSize / 2,
+                cellSize / 2 - 2,
+                0,
+                Math.PI * 2
+            );
+            ctx.fill();
+            
+            // 绘制边界指示
+            if (canvas.width > containerWidth || canvas.height > containerHeight) {
+                ctx.strokeStyle = '#ff9800';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([5, 5]);
+                ctx.strokeRect(0, 0, Math.min(canvas.width, containerWidth), Math.min(canvas.height, containerHeight));
+                ctx.setLineDash([]);
+            }
+        }
+
+        // 监听窗口大小变化
+        window.addEventListener('resize', () => {
+            displayDeviceInfo();
+        });
+
+        // 监听屏幕方向变化
+        if (screen.orientation) {
+            screen.orientation.addEventListener('change', () => {
+                displayDeviceInfo();
+                updateAdaptation();
+            });
+        }
+
+        // 初始化
+        displayDeviceInfo();
+        updateAdaptation();
+    </script>
+</body>
+</html>

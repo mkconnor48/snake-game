@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Audio API 兼容性测试</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .status.success {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+        .status.error {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+        .status.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        button {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #1976D2;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .audio-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        .volume-control {
+            margin: 10px 0;
+        }
+        .volume-control label {
+            margin-right: 10px;
+        }
+        .device-info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .test-log {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Web Audio API 兼容性测试</h1>
+        
+        <div class="device-info">
+            <h3>设备信息</h3>
+            <div id="deviceInfo">正在检测...</div>
+        </div>
+
+        <div class="test-section">
+            <h3>Web Audio API 支持</h3>
+            <div id="audioSupport" class="status">检测中...</div>
+            <button id="initAudio" onclick="initAudioContext()">初始化音频上下文</button>
+            <button id="resumeAudio" onclick="resumeAudioContext()" disabled>恢复音频上下文</button>
+        </div>
+
+        <div class="test-section">
+            <h3>音效测试</h3>
+            <div class="audio-controls">
+                <button onclick="playEatSound()" disabled>吃食物音效</button>
+                <button onclick="playGameOverSound()" disabled>游戏结束音效</button>
+                <button onclick="playClickSound()" disabled>按键音效</button>
+                <button onclick="playTestTone()" disabled>测试音调</button>
+            </div>
+            
+            <div class="volume-control">
+                <label>音量:</label>
+                <input type="range" id="volumeSlider" min="0" max="100" value="50">
+                <span id="volumeValue">50%</span>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>首次交互测试</h3>
+            <p>某些浏览器需要用户交互后才能播放音频。点击下方按钮测试：</p>
+            <button onclick="firstInteractionTest()">首次交互测试</button>
+            <div id="firstInteractionStatus" class="status">等待测试...</div>
+        </div>
+
+        <div class="test-section">
+            <h3>降级方案测试</h3>
+            <button onclick="testFallback()">测试音频文件降级</button>
+            <button onclick="testSilentMode()">测试静音模式</button>
+            <div id="fallbackStatus" class="status">等待测试...</div>
+        </div>
+
+        <div class="test-section">
+            <h3>测试日志</h3>
+            <div id="testLog" class="test-log">等待测试开始...</div>
+            <button onclick="clearLog()">清除日志</button>
+        </div>
+    </div>
+
+    <script>
+        let audioContext = null;
+        let masterGainNode = null;
+        let isAudioInitialized = false;
+        let testLog = [];
+
+        // 日志记录
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${type.toUpperCase()}: ${message}`;
+            testLog.push(logEntry);
+            
+            const logElement = document.getElementById('testLog');
+            logElement.textContent = testLog.join('\n');
+            logElement.scrollTop = logElement.scrollHeight;
+            
+            console.log(logEntry);
+        }
+
+        // 获取设备信息
+        function getDeviceInfo() {
+            const info = {
+                userAgent: navigator.userAgent,
+                platform: navigator.platform,
+                webAudioSupport: !!(window.AudioContext || window.webkitAudioContext),
+                touchSupport: 'ontouchstart' in window,
+                vendor: navigator.vendor,
+                language: navigator.language
+            };
+            
+            // 检测浏览器
+            let browser = 'Unknown';
+            if (/Chrome/.test(navigator.userAgent)) {
+                browser = 'Chrome';
+            } else if (/Safari/.test(navigator.userAgent)) {
+                browser = 'Safari';
+            } else if (/Firefox/.test(navigator.userAgent)) {
+                browser = 'Firefox';
+            } else if (/Edge/.test(navigator.userAgent)) {
+                browser = 'Edge';
+            }
+            
+            return { ...info, browser };
+        }
+
+        // 显示设备信息
+        function displayDeviceInfo() {
+            const info = getDeviceInfo();
+            const infoHtml = `
+                <p><strong>浏览器:</strong> ${info.browser}</p>
+                <p><strong>平台:</strong> ${info.platform}</p>
+                <p><strong>Web Audio 支持:</strong> ${info.webAudioSupport ? '是' : '否'}</p>
+                <p><strong>触摸支持:</strong> ${info.touchSupport ? '是' : '否'}</p>
+                <p><strong>用户代理:</strong> ${info.userAgent.substring(0, 50)}...</p>
+            `;
+            document.getElementById('deviceInfo').innerHTML = infoHtml;
+        }
+
+        // 检查 Web Audio API 支持
+        function checkAudioSupport() {
+            const supportElement = document.getElementById('audioSupport');
+            
+            if (!window.AudioContext && !window.webkitAudioContext) {
+                supportElement.className = 'status error';
+                supportElement.textContent = '❌ Web Audio API 不支持';
+                log('Web Audio API 不支持', 'error');
+                return false;
+            }
+            
+            supportElement.className = 'status success';
+            supportElement.textContent = '✅ Web Audio API 支持';
+            log('Web Audio API 支持', 'success');
+            return true;
+        }
+
+        // 初始化音频上下文
+        function initAudioContext() {
+            if (!checkAudioSupport()) return;
+            
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioContext = new AudioContextClass();
+                
+                // 创建主音量控制
+                masterGainNode = audioContext.createGain();
+                masterGainNode.connect(audioContext.destination);
+                masterGainNode.gain.value = 0.5;
+                
+                isAudioInitialized = true;
+                
+                document.getElementById('initAudio').disabled = true;
+                document.getElementById('resumeAudio').disabled = audioContext.state === 'running';
+                
+                // 启用音效按钮
+                document.querySelectorAll('.audio-controls button').forEach(btn => {
+                    btn.disabled = false;
+                });
+                
+                log(`音频上下文初始化成功，状态: ${audioContext.state}`, 'success');
+                
+                // 检查音频上下文状态
+                audioContext.addEventListener('statechange', () => {
+                    log(`音频上下文状态变更: ${audioContext.state}`, 'info');
+                    document.getElementById('resumeAudio').disabled = audioContext.state === 'running';
+                });
+                
+            } catch (error) {
+                log(`音频上下文初始化失败: ${error.message}`, 'error');
+            }
+        }
+
+        // 恢复音频上下文
+        function resumeAudioContext() {
+            if (!audioContext) return;
+            
+            if (audioContext.state === 'suspended') {
+                audioContext.resume().then(() => {
+                    log('音频上下文恢复成功', 'success');
+                    document.getElementById('resumeAudio').disabled = true;
+                }).catch(error => {
+                    log(`音频上下文恢复失败: ${error.message}`, 'error');
+                });
+            }
+        }
+
+        // 生成音效
+        function createSound(frequency, duration, type = 'sine') {
+            if (!audioContext || !masterGainNode) return null;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(masterGainNode);
+            
+            oscillator.frequency.value = frequency;
+            oscillator.type = type;
+            
+            // 设置音量包络
+            const now = audioContext.currentTime;
+            gainNode.gain.setValueAtTime(0, now);
+            gainNode.gain.linearRampToValueAtTime(0.3, now + 0.01);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, now + duration);
+            
+            return { oscillator, gainNode, duration };
+        }
+
+        // 播放吃食物音效
+        function playEatSound() {
+            const sound = createSound(800, 0.1, 'sine');
+            if (!sound) return;
+            
+            sound.oscillator.start();
+            sound.oscillator.stop(audioContext.currentTime + sound.duration);
+            
+            log('播放吃食物音效', 'info');
+        }
+
+        // 播放游戏结束音效
+        function playGameOverSound() {
+            const sound1 = createSound(400, 0.2, 'square');
+            const sound2 = createSound(200, 0.3, 'sawtooth');
+            
+            if (!sound1 || !sound2) return;
+            
+            sound1.oscillator.start();
+            sound1.oscillator.stop(audioContext.currentTime + sound1.duration);
+            
+            setTimeout(() => {
+                sound2.oscillator.start();
+                sound2.oscillator.stop(audioContext.currentTime + sound2.duration);
+            }, 100);
+            
+            log('播放游戏结束音效', 'info');
+        }
+
+        // 播放按键音效
+        function playClickSound() {
+            const sound = createSound(600, 0.05, 'square');
+            if (!sound) return;
+            
+            sound.oscillator.start();
+            sound.oscillator.stop(audioContext.currentTime + sound.duration);
+            
+            log('播放按键音效', 'info');
+        }
+
+        // 播放测试音调
+        function playTestTone() {
+            const sound = createSound(440, 0.5, 'sine');
+            if (!sound) return;
+            
+            sound.oscillator.start();
+            sound.oscillator.stop(audioContext.currentTime + sound.duration);
+            
+            log('播放测试音调 (440Hz)', 'info');
+        }
+
+        // 首次交互测试
+        function firstInteractionTest() {
+            const statusElement = document.getElementById('firstInteractionStatus');
+            
+            if (!audioContext) {
+                initAudioContext();
+            }
+            
+            if (audioContext.state === 'suspended') {
+                audioContext.resume().then(() => {
+                    statusElement.className = 'status success';
+                    statusElement.textContent = '✅ 首次交互后音频上下文恢复成功';
+                    log('首次交互测试成功', 'success');
+                    
+                    // 播放测试音效
+                    setTimeout(() => playTestTone(), 100);
+                }).catch(error => {
+                    statusElement.className = 'status error';
+                    statusElement.textContent = `❌ 首次交互测试失败: ${error.message}`;
+                    log(`首次交互测试失败: ${error.message}`, 'error');
+                });
+            } else {
+                statusElement.className = 'status warning';
+                statusElement.textContent = '⚠️ 音频上下文已经是运行状态';
+                log('音频上下文已经是运行状态', 'warning');
+            }
+        }
+
+        // 测试音频文件降级
+        function testFallback() {
+            const statusElement = document.getElementById('fallbackStatus');
+            
+            // 创建音频元素作为降级方案
+            const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmGgU7k9n1unEiBC13yO/eizEIHWq+8+OWT');
+            
+            audio.volume = 0.5;
+            
+            audio.play().then(() => {
+                statusElement.className = 'status success';
+                statusElement.textContent = '✅ 音频文件降级方案测试成功';
+                log('音频文件降级方案测试成功', 'success');
+            }).catch(error => {
+                statusElement.className = 'status error';
+                statusElement.textContent = `❌ 音频文件降级方案测试失败: ${error.message}`;
+                log(`音频文件降级方案测试失败: ${error.message}`, 'error');
+            });
+        }
+
+        // 测试静音模式
+        function testSilentMode() {
+            const statusElement = document.getElementById('fallbackStatus');
+            
+            if (masterGainNode) {
+                const originalGain = masterGainNode.gain.value;
+                masterGainNode.gain.value = 0;
+                
+                setTimeout(() => {
+                    masterGainNode.gain.value = originalGain;
+                }, 1000);
+                
+                statusElement.className = 'status success';
+                statusElement.textContent = '✅ 静音模式测试成功 (1秒静音)';
+                log('静音模式测试成功', 'success');
+            } else {
+                statusElement.className = 'status warning';
+                statusElement.textContent = '⚠️ 音频上下文未初始化，无法测试静音模式';
+                log('音频上下文未初始化，无法测试静音模式', 'warning');
+            }
+        }
+
+        // 音量控制
+        document.getElementById('volumeSlider').addEventListener('input', (e) => {
+            const volume = e.target.value / 100;
+            document.getElementById('volumeValue').textContent = e.target.value + '%';
+            
+            if (masterGainNode) {
+                masterGainNode.gain.value = volume;
+            }
+        });
+
+        // 清除日志
+        function clearLog() {
+            testLog = [];
+            document.getElementById('testLog').textContent = '日志已清除...';
+        }
+
+        // 初始化
+        displayDeviceInfo();
+        checkAudioSupport();
+        log('Web Audio API 兼容性测试开始', 'info');
+    </script>
+</body>
+</html>
