@@ -5,53 +5,78 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>贪吃蛇游戏</title>
     <style>
+        /* 颜色变量定义 */
+        :root {
+            /* 浅色模式 */
+            --bg-color: #e0e5ec;
+            --text-primary: #2d3748;
+            --text-secondary: #4a5568;
+            --card-bg: #e0e5ec;
+            --card-shadow-light: #ffffff;
+            --card-shadow-dark: #b8b9be;
+            --primary: #667eea;
+            --primary-hover: #764ba2;
+            --button-text: #2d3748;
+            --button-hover: #4a5568;
+            --success: #48bb78;
+            --warning: #ed8936;
+            --danger: #f56565;
+        }
+
+        /* 暗色模式 */
+        [data-theme="dark"] {
+            --bg-color: #1a202c;
+            --text-primary: #f7fafc;
+            --text-secondary: #cbd5e0;
+            --card-bg: #2d3748;
+            --card-shadow-light: #4a5568;
+            --card-shadow-dark: #1a202c;
+            --primary: #7f9cf5;
+            --primary-hover: #9f7aea;
+            --button-text: #f7fafc;
+            --button-hover: #e2e8f0;
+            --success: #68d391;
+            --warning: #f6ad55;
+            --danger: #fc8181;
+        }
+
         /* 全局样式 */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
         body {
             font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: var(--bg-color);
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
             overflow-x: hidden;
+            color: var(--text-primary);
+            padding: 20px;
         }
 
         .game-page {
             display: flex;
             flex-direction: column;
             align-items: center;
-            max-width: 900px;
+            max-width: 1000px;
             width: 100%;
-            padding: 20px;
+            padding: 30px;
+            background: var(--card-bg);
+            border-radius: 30px;
+            box-shadow: 8px 8px 16px var(--card-shadow-dark), -8px -8px 16px var(--card-shadow-light);
             animation: fadeIn 0.3s ease-out;
+            position: relative;
         }
 
-        .back-button {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            padding: 10px 20px;
-            background: rgba(255, 255, 255, 0.2);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: 8px;
-            color: white;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
-            z-index: 100;
-        }
-
-        .back-button:hover {
-            background: rgba(255, 255, 255, 0.3);
-            transform: translateY(-2px);
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .game-container {
@@ -61,38 +86,75 @@
             width: 100%;
         }
 
-        .difficulty-selector {
+        .game-top-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             margin-bottom: 20px;
-            text-align: center;
+            gap: 15px;
+        }
+
+        .back-button {
+            padding: 12px 24px;
+            background: var(--card-bg);
+            border: none;
+            border-radius: 12px;
+            color: var(--button-text);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 5px 5px 10px var(--card-shadow-dark), -5px -5px 10px var(--card-shadow-light);
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 8px 8px 16px var(--card-shadow-dark), -8px -8px 16px var(--card-shadow-light);
+        }
+
+        .back-button:active {
+            box-shadow: inset 3px 3px 6px var(--card-shadow-dark), inset -3px -3px 6px var(--card-shadow-light);
+            transform: translateY(0);
+        }
+
+        .difficulty-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 5px 5px 10px var(--card-shadow-dark), -5px -5px 10px var(--card-shadow-light);
         }
 
         .difficulty-selector label {
-            color: white;
+            color: var(--text-primary);
             font-weight: 600;
-            margin-right: 10px;
-            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
         }
 
         .difficulty-selector select {
             padding: 8px 15px;
             font-size: 14px;
-            border: 2px solid rgba(255, 255, 255, 0.3);
+            border: 2px solid var(--text-secondary);
             border-radius: 8px;
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            color: white;
+            background: var(--card-bg);
+            color: var(--text-primary);
             cursor: pointer;
             transition: all 0.3s ease;
+            box-shadow: inset 3px 3px 6px var(--card-shadow-dark), inset -3px -3px 6px var(--card-shadow-light);
         }
 
         .difficulty-selector select:hover {
-            border-color: rgba(255, 255, 255, 0.5);
-            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--primary);
         }
 
         .difficulty-selector select option {
-            background: #667eea;
-            color: white;
+            background: var(--card-bg);
+            color: var(--text-primary);
         }
 
         .game-header {
@@ -103,11 +165,11 @@
             max-width: 600px;
             margin-bottom: 20px;
             padding: 20px;
-            background: rgba(255, 255, 255, 0.1);
+            background: var(--card-bg);
             backdrop-filter: blur(10px);
             border-radius: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--text-secondary);
+            box-shadow: 5px 5px 10px var(--card-shadow-dark), -5px -5px 10px var(--card-shadow-light);
         }
 
         .header-left {
@@ -117,9 +179,9 @@
         }
 
         .settings-button {
-            background: rgba(255, 255, 255, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            color: white;
+            background: var(--card-bg);
+            border: 1px solid var(--text-secondary);
+            color: var(--button-text);
             padding: 8px 16px;
             border-radius: 8px;
             cursor: pointer;
@@ -128,26 +190,26 @@
             display: flex;
             align-items: center;
             gap: 5px;
+            box-shadow: 3px 3px 6px var(--card-shadow-dark), -3px -3px 6px var(--card-shadow-light);
         }
 
         .settings-button:hover {
-            background: rgba(255, 255, 255, 0.3);
             transform: translateY(-2px);
+            box-shadow: 5px 5px 10px var(--card-shadow-dark), -5px -5px 10px var(--card-shadow-light);
         }
 
         .score-display {
             font-size: 18px;
             font-weight: 600;
-            color: white;
-            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+            color: var(--text-primary);
         }
 
         .game-canvas-container {
             position: relative;
-            border: 2px solid rgba(255, 255, 255, 0.3);
+            border: 2px solid var(--text-secondary);
             border-radius: 16px;
-            background: rgba(255, 255, 255, 0.95);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            background: var(--card-bg);
+            box-shadow: 5px 5px 10px var(--card-shadow-dark), -5px -5px 10px var(--card-shadow-light);
             overflow: hidden;
         }
 
@@ -230,15 +292,34 @@
         .game-status {
             margin-top: 20px;
             padding: 15px 25px;
-            background: rgba(255, 255, 255, 0.1);
+            background: var(--card-bg);
             backdrop-filter: blur(10px);
             border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            border: 1px solid var(--text-secondary);
             text-align: center;
             font-weight: bold;
             font-size: 16px;
-            color: white;
-            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+            color: var(--text-primary);
+            box-shadow: 5px 5px 10px var(--card-shadow-dark), -5px -5px 10px var(--card-shadow-light);
+        }
+
+        .game-over {
+            background: var(--card-bg);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .instructions {
+            margin-top: 20px;
+            padding: 20px;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            border: 1px solid var(--text-secondary);
+            text-align: center;
+            line-height: 1.6;
+            color: var(--text-primary);
+            box-shadow: 5px 5px 10px var(--card-shadow-dark), -5px -5px 10px var(--card-shadow-light);
         }
 
         .game-over {
@@ -298,12 +379,27 @@
         }
 
         @media (max-width: 768px) {
+            .game-top-bar {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .back-button {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .difficulty-selector {
+                width: 100%;
+                justify-content: center;
+            }
+
             .game-header {
                 padding: 15px;
                 flex-wrap: wrap;
                 gap: 10px;
             }
-            
+
             .score-display {
                 font-size: 16px;
             }
@@ -318,25 +414,78 @@
                 gap: 10px;
             }
         }
+
+        /* Neumorphism styles */
+        .neumorphism {
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 8px 8px 16px var(--card-shadow-dark), -8px -8px 16px var(--card-shadow-light);
+        }
+
+        .neumorphism:hover {
+            transform: translateY(-2px);
+            box-shadow: 10px 10px 20px var(--card-shadow-dark), -10px -10px 20px var(--card-shadow-light);
+        }
+
+        .neumorphism:active {
+            box-shadow: inset 3px 3px 6px var(--card-shadow-dark), inset -3px -3px 6px var(--card-shadow-light);
+            transform: translateY(0);
+        }
+
+        .neumorphism-button {
+            background: var(--card-bg);
+            border: none;
+            border-radius: 15px;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            color: white;
+        }
+
+        .neumorphism-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .neumorphism-button:hover::before {
+            left: 100%;
+        }
+
+        .neumorphism-button:hover {
+            transform: translateY(-2px);
+        }
     </style>
 </head>
 <body>
-    <div class="game-page">
-        <button class="back-button" onclick="backToMenu()">🏠 返回主菜单</button>
-        
+    <div class="game-page neumorphism">
         <div class="game-container">
-            <div class="difficulty-selector">
-                <label for="difficulty">难度选择: </label>
-                <select id="difficulty" onchange="changeDifficulty()">
-                    <option value="EASY">简单</option>
-                    <option value="NORMAL" selected>普通</option>
-                    <option value="HARD">困难</option>
-                </select>
+            <div class="game-top-bar">
+                <button class="back-button neumorphism-button" onclick="backToMenu()">🏠 返回主菜单</button>
+                <div class="difficulty-selector">
+                    <label for="difficulty">难度选择: </label>
+                    <select id="difficulty" onchange="changeDifficulty()">
+                        <option value="EASY">简单</option>
+                        <option value="NORMAL" selected>普通</option>
+                        <option value="HARD">困难</option>
+                    </select>
+                </div>
             </div>
 
-            <div class="game-header">
+            <div class="game-header neumorphism">
                 <div class="header-left">
-                    <button class="settings-button" onclick="showSettings()">
+                    <button class="settings-button neumorphism-button" onclick="showSettings()">
                         ⚙️ 设置
                     </button>
                     <div class="score-display">分数: <span id="score">0</span></div>
@@ -348,25 +497,25 @@
                 </div>
             </div>
 
-            <div class="game-canvas-container">
+            <div class="game-canvas-container neumorphism">
                 <canvas id="gameCanvas"></canvas>
                 <div class="fps-counter">FPS: <span id="fps">60</span></div>
             </div>
 
             <div class="game-controls">
-                <button class="control-button btn-primary pulse" onclick="game.startGame()">
+                <button class="control-button neumorphism-button" onclick="game.startGame()">
                     🎮 开始游戏
                 </button>
-                <button class="control-button btn-secondary" onclick="game.togglePause()">
+                <button class="control-button neumorphism-button" onclick="game.togglePause()">
                     ⏸️ 暂停/继续
                 </button>
-                <button class="control-button btn-warning" onclick="game.restartGame()">
+                <button class="control-button neumorphism-button" onclick="game.restartGame()">
                     🔄 重新开始
                 </button>
             </div>
 
             <div class="game-status" id="gameStatus">
-                准备开始游戏
+                点击开始游戏
             </div>
 
             <div class="instructions">
@@ -380,6 +529,58 @@
     </div>
 
     <script>
+        // 主题切换功能
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.querySelector('.theme-icon');
+        const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
+        
+        // 检查本地存储或系统偏好
+        const currentTheme = localStorage.getItem('theme') || 
+                           (prefersDarkScheme.matches ? 'dark' : 'light');
+        
+        // 应用主题
+        if (currentTheme === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            if (themeIcon) themeIcon.textContent = '☀️';
+        } else {
+            document.documentElement.removeAttribute('data-theme');
+            if (themeIcon) themeIcon.textContent = '🌙';
+        }
+        
+        // 切换主题
+        if (themeToggle) {
+            themeToggle.addEventListener('click', () => {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                
+                if (currentTheme === 'dark') {
+                    document.documentElement.removeAttribute('data-theme');
+                    localStorage.setItem('theme', 'light');
+                    if (themeIcon) themeIcon.textContent = '🌙';
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    localStorage.setItem('theme', 'dark');
+                    if (themeIcon) themeIcon.textContent = '☀️';
+                }
+                
+                // 强制重绘以应用主题
+                document.body.style.display = 'none';
+                document.body.offsetHeight; // 触发重绘
+                document.body.style.display = '';
+            });
+        }
+        
+        // 监听系统主题变化
+        prefersDarkScheme.addListener((e) => {
+            if (!localStorage.getItem('theme')) {
+                if (e.matches) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    if (themeIcon) themeIcon.textContent = '☀️';
+                } else {
+                    document.documentElement.removeAttribute('data-theme');
+                    if (themeIcon) themeIcon.textContent = '🌙';
+                }
+            }
+        });
         // 游戏状态枚举
         const GameState = {
             MENU: 'MENU',
@@ -396,34 +597,32 @@
                 this.cellSize = 20;
                 this.canvas = document.getElementById('gameCanvas');
                 this.ctx = this.canvas.getContext('2d');
-                
+
                 this.snake = [{x: 10, y: 10}];
                 this.direction = {x: 1, y: 0};
                 this.food = {x: 15, y: 15};
                 this.score = 0;
                 this.highScore = 0;
-                this.gameState = GameState.READY;
+                this.gameState = GameState.MENU;
                 this.isPaused = false;
                 this.speed = 200;
                 this.lastMoveTime = 0;
                 this.fps = 60;
                 this.lastFrameTime = 0;
                 this.animationId = null;
-                this.showGrid = false; // 默认不显示网格
-                
-                // 倒计时相关
+                this.showGrid = false;
+
                 this.countdown = 3;
                 this.lastCountdownTime = 0;
-                
+
                 this.setupCanvas();
                 this.setupEventListeners();
                 this.generateFood();
                 this.loadHighScore();
                 this.loadSettings();
-                
-                // 开始倒计时
-                console.log('构造函数：游戏初始化完成', {countdown: this.countdown, gameState: this.gameState});
-                this.startCountdown();
+
+                this.updateStatus('点击开始游戏');
+                this.render();
             }
 
             setupCanvas() {
@@ -503,7 +702,6 @@
 
             startCountdown() {
                 this.lastCountdownTime = performance.now();
-                console.log('startCountdown: 开始倒计时', {countdown: this.countdown});
                 this.updateStatus(`游戏即将开始: ${this.countdown}`);
                 this.startCountdownLoop();
             }
@@ -522,12 +720,8 @@
                     if (currentTime - this.lastCountdownTime >= 1000) {
                         this.countdown--;
                         this.lastCountdownTime = currentTime;
-                        
-                        console.log('倒计时进行中', {countdown: this.countdown});
-                        
+
                         if (this.countdown <= 0) {
-                            // 倒计时结束，开始游戏
-                            console.log('倒计时结束，开始游戏');
                             this.gameState = GameState.PLAYING;
                             this.lastMoveTime = performance.now();
                             this.updateStatus('游戏进行中');
@@ -551,92 +745,74 @@
             }
 
             startGame() {
-                console.log('startGame: 开始游戏', {gameState: this.gameState, isPaused: this.isPaused});
-                
                 if (this.gameState === GameState.PLAYING && !this.isPaused) {
-                    console.log('游戏已在进行中，忽略开始请求');
                     return;
                 }
-                
+
                 if (this.gameState === GameState.GAME_OVER || this.gameState === GameState.MENU) {
-                    console.log('游戏已结束或在菜单状态，重新开始');
                     this.restartGame();
                     return;
                 }
-                
+
                 if (this.isPaused) {
-                    console.log('恢复暂停的游戏');
                     this.isPaused = false;
                     this.updateStatus('游戏进行中');
                     return;
                 }
-                
+
                 this.gameState = GameState.READY;
                 this.isPaused = false;
                 this.countdown = 3;
                 this.lastCountdownTime = performance.now();
-                
-                console.log('设置为准备状态，开始倒计时');
+
                 this.startCountdown();
             }
 
             togglePause() {
                 if (this.gameState !== GameState.PLAYING && this.gameState !== GameState.READY) {
-                    console.log('togglePause: 当前状态不允许暂停', {gameState: this.gameState});
                     return;
                 }
-                
+
                 this.isPaused = !this.isPaused;
-                
+
                 if (this.isPaused) {
-                    // 暂停：停止动画循环，进入暂停状态
                     if (this.animationId) {
                         cancelAnimationFrame(this.animationId);
                         this.animationId = null;
                     }
                     this.updateStatus('游戏已暂停');
-                    console.log('togglePause: 游戏已暂停', {gameState: this.gameState});
-                    
-                    // 暂停时也要渲染一次画面以显示暂停遮罩
                     this.render();
                 } else {
-                    // 继续：必须先进入倒计时状态
-                    console.log('togglePause: 继续游戏，先进入倒计时状态');
-                    
                     if (this.animationId) {
                         cancelAnimationFrame(this.animationId);
                         this.animationId = null;
                     }
-                    
+
                     this.gameState = GameState.READY;
                     this.countdown = 3;
                     this.lastCountdownTime = performance.now();
-                    
-                    console.log('togglePause: 进入倒计时状态', {countdown: this.countdown});
+
                     this.startCountdown();
                 }
             }
 
             restartGame() {
-                // 停止当前游戏循环
                 if (this.animationId) {
                     cancelAnimationFrame(this.animationId);
                     this.animationId = null;
                 }
-                
-                // 重置游戏状态
+
                 this.snake = [{x: 10, y: 10}];
                 this.direction = {x: 1, y: 0};
                 this.score = 0;
                 this.speed = this.getDifficultySpeed();
                 this.generateFood();
-                
+
                 this.gameState = GameState.READY;
                 this.isPaused = false;
                 this.countdown = 3;
                 this.lastCountdownTime = performance.now();
-                
-                console.log('restartGame: 重新开始游戏，开始倒计时');
+
                 this.startCountdown();
             }
 
@@ -665,7 +841,6 @@
 
             moveSnake() {
                 if (this.isPaused || this.gameState !== GameState.PLAYING) {
-                    console.log('moveSnake: 游戏状态不允许移动', {isPaused: this.isPaused, gameState: this.gameState});
                     return;
                 }
 
@@ -674,8 +849,6 @@
                     x: head.x + this.direction.x,
                     y: head.y + this.direction.y
                 };
-                
-                console.log('moveSnake: 移动蛇', {head, newHead, direction: this.direction});
 
                 // 检查碰撞
                 if (newHead.x < 0 || newHead.x >= this.gridSize ||

@@ -5,24 +5,59 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>游戏设置 - 贪吃蛇游戏</title>
     <style>
+        /* 颜色变量定义 */
+        :root {
+            /* 浅色模式 */
+            --bg-color: #e0e5ec;
+            --text-primary: #2d3748;
+            --text-secondary: #4a5568;
+            --card-bg: #e0e5ec;
+            --card-shadow-light: #ffffff;
+            --card-shadow-dark: #b8b9be;
+            --primary: #667eea;
+            --primary-hover: #764ba2;
+            --button-text: #2d3748;
+            --button-hover: #4a5568;
+        }
+
+        /* 暗色模式 */
+        [data-theme="dark"] {
+            --bg-color: #1a202c;
+            --text-primary: #f7fafc;
+            --text-secondary: #cbd5e0;
+            --card-bg: #2d3748;
+            --card-shadow-light: #4a5568;
+            --card-shadow-dark: #1a202c;
+            --primary: #7f9cf5;
+            --primary-hover: #9f7aea;
+            --button-text: #f7fafc;
+            --button-hover: #e2e8f0;
+        }
+
         /* 全局样式 */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
         body {
             font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: var(--bg-color);
+            color: var(--text-primary);
             min-height: 100vh;
             overflow-x: hidden;
+            padding: 20px;
         }
 
         .settings-page {
-            min-height: 100vh;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: calc(100vh - 40px);
+            background: var(--bg-color);
             font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            border-radius: 20px;
+            box-shadow: 8px 8px 16px var(--card-shadow-dark), -8px -8px 16px var(--card-shadow-light);
+            padding: 20px;
         }
 
         .settings-container {
@@ -39,35 +74,69 @@
             align-items: center;
             justify-content: space-between;
             margin-bottom: 30px;
-            padding: 20px;
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border-radius: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            padding: 20px 30px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 8px 8px 16px var(--card-shadow-dark), -8px -8px 16px var(--card-shadow-light);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .settings-header:hover {
+            transform: translateY(-3px);
+            box-shadow: 12px 12px 24px var(--card-shadow-dark), -12px -12px 24px var(--card-shadow-light);
         }
 
         .settings-title {
-            font-size: 28px;
-            font-weight: 600;
-            color: white;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
             margin: 0;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        .settings-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-hover));
+            border-radius: 2px;
         }
 
         .back-button {
-            background: rgba(255, 255, 255, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            color: white;
-            padding: 10px 20px;
-            border-radius: 8px;
+            background: var(--card-bg);
+            border: none;
+            color: var(--button-text);
+            padding: 12px 24px;
+            border-radius: 12px;
             cursor: pointer;
             font-size: 14px;
+            font-weight: 600;
             transition: all 0.3s ease;
+            box-shadow: 5px 5px 10px var(--card-shadow-dark), -5px -5px 10px var(--card-shadow-light);
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .back-button:hover {
-            background: rgba(255, 255, 255, 0.3);
-            transform: translateY(-2px);
+            transform: translateY(-3px);
+            box-shadow: 8px 8px 16px var(--card-shadow-dark), -8px -8px 16px var(--card-shadow-light);
+        }
+        
+        .back-button:active {
+            box-shadow: inset 3px 3px 6px var(--card-shadow-dark), inset -3px -3px 6px var(--card-shadow-light);
+            transform: translateY(0);
         }
 
         .settings-content {
@@ -77,40 +146,48 @@
         }
 
         .settings-navigation {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border-radius: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 20px;
-            width: 200px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            width: 250px;
+            box-shadow: 8px 8px 16px var(--card-shadow-dark), -8px -8px 16px var(--card-shadow-light);
+            height: fit-content;
+            position: relative;
+            z-index: 1;
         }
 
         .nav-item {
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 12px 16px;
-            margin-bottom: 8px;
-            border-radius: 8px;
+            gap: 12px;
+            padding: 14px 18px;
+            margin-bottom: 10px;
+            border-radius: 12px;
             cursor: pointer;
-            color: rgba(255, 255, 255, 0.8);
+            color: var(--text-primary);
             transition: all 0.3s ease;
             border: none;
-            background: transparent;
+            background: var(--card-bg);
             width: 100%;
-            text-align: left;
-            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 5px 5px 10px var(--card-shadow-dark), -5px -5px 10px var(--card-shadow-light);
         }
-
+        
         .nav-item:hover {
-            background: rgba(255, 255, 255, 0.1);
-            color: white;
+            transform: translateY(-2px);
+            box-shadow: 8px 8px 16px var(--card-shadow-dark), -8px -8px 16px var(--card-shadow-light);
+        }
+        
+        .nav-item:active {
+            box-shadow: inset 3px 3px 6px var(--card-shadow-dark), inset -3px -3px 6px var(--card-shadow-light);
+            transform: translateY(0);
         }
 
         .nav-item.active {
-            background: rgba(255, 255, 255, 0.2);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
             color: white;
-            font-weight: 600;
+            font-weight: 500;
+            box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.1), -5px -5px 10px rgba(255, 255, 255, 0.5);
         }
 
         .nav-icon {
@@ -119,29 +196,40 @@
 
         .settings-panel {
             flex: 1;
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border-radius: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: var(--card-bg);
+            border-radius: 20px;
             padding: 30px;
+            box-shadow: 8px 8px 16px var(--card-shadow-dark), -8px -8px 16px var(--card-shadow-light);
+            overflow-y: auto;
+            min-height: 400px;
+            transition: all 0.3s ease;
         }
-
-        .panel-title {
-            font-size: 24px;
-            font-weight: 600;
-            color: white;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
+        
         .category-panel {
             display: none;
         }
-
+        
         .category-panel.active {
             display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--text-secondary);
+            opacity: 0.9;
         }
 
         .setting-item {
@@ -159,110 +247,150 @@
         .setting-label {
             font-size: 16px;
             font-weight: 500;
-            color: white;
+            color: var(--text-primary);
             margin-bottom: 8px;
         }
 
         .setting-description {
             font-size: 14px;
-            color: rgba(255, 255, 255, 0.7);
-            margin-bottom: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+            opacity: 0.8;
         }
 
         .setting-control {
             width: 100%;
+            margin-top: 10px;
         }
-
-        .toggle-switch {
-            position: relative;
-            width: 50px;
-            height: 26px;
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 13px;
-            cursor: pointer;
-            transition: background 0.3s ease;
-        }
-
-        .toggle-switch.active {
-            background: #4CAF50;
-        }
-
-        .toggle-slider {
-            position: absolute;
-            top: 3px;
-            left: 3px;
-            width: 20px;
-            height: 20px;
-            background: white;
-            border-radius: 50%;
-            transition: transform 0.3s ease;
-        }
-
-        .toggle-switch.active .toggle-slider {
-            transform: translateX(24px);
-        }
-
+        
         .slider-container {
-            display: flex;
-            align-items: center;
-            gap: 15px;
+            position: relative;
+            padding: 15px 0;
         }
+
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 30px;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--card-bg);
+    border-radius: 34px;
+    transition: .4s;
+    box-shadow: inset 3px 3px 6px var(--card-shadow-dark), inset -3px -3px 6px var(--card-shadow-light);
+}
+
+.toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 22px;
+    width: 22px;
+    left: 4px;
+    bottom: 4px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+    transition: .4s;
+    border-radius: 50%;
+    box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.toggle-switch.active .toggle-slider {
+    background: rgba(102, 126, 234, 0.2);
+}
+
+.toggle-switch.active .toggle-slider:before {
+    transform: translateX(30px);
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+}
+
+input:checked + .toggle-slider {
+    background: rgba(102, 126, 234, 0.2);
+}
+
+input:checked + .toggle-slider:before {
+    transform: translateX(30px);
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+}
 
         .slider {
-            flex: 1;
-            height: 6px;
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 3px;
-            outline: none;
             -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 10px;
+            background: var(--card-bg);
+            outline: none;
+            margin: 15px 0;
+            box-shadow: inset 3px 3px 6px var(--card-shadow-dark), inset -3px -3px 6px var(--card-shadow-light);
+            position: relative;
+            z-index: 1;
         }
 
         .slider::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 20px;
-            height: 20px;
-            background: white;
+            width: 22px;
+            height: 22px;
             border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
             cursor: pointer;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s ease;
+            box-shadow: 3px 3px 6px rgba(0, 0, 0, 0.2);
+            border: 3px solid var(--card-bg);
         }
 
-        .slider::-moz-range-thumb {
-            width: 20px;
-            height: 20px;
-            background: white;
-            border-radius: 50%;
-            cursor: pointer;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.25);
         }
-
+        
         .slider-value {
-            min-width: 50px;
-            text-align: center;
-            color: white;
-            font-weight: 500;
+            position: absolute;
+            top: -5px;
+            right: 0;
+            background: var(--card-bg);
+            padding: 2px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            box-shadow: 3px 3px 6px var(--card-shadow-dark), -3px -3px 6px var(--card-shadow-light);
         }
 
         .select-control {
             width: 100%;
             padding: 10px 15px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: var(--card-bg);
+            border: 1px solid rgba(74, 85, 104, 0.3);
             border-radius: 8px;
-            color: white;
+            color: var(--text-primary);
             font-size: 14px;
             cursor: pointer;
+            box-shadow: 3px 3px 6px var(--card-shadow-dark), -3px -3px 6px var(--card-shadow-light);
         }
 
         .select-control option {
-            background: #333;
-            color: white;
+            background: var(--card-bg);
+            color: var(--text-primary);
         }
 
         .panel-actions {
             margin-top: 30px;
             padding-top: 20px;
+            border-top: 1px solid rgba(74, 85, 104, 0.1);
             border-top: 1px solid rgba(255, 255, 255, 0.1);
             display: flex;
             gap: 15px;
@@ -285,6 +413,22 @@
 
         .reset-button:hover {
             background: rgba(255, 255, 255, 0.2);
+        }
+
+        .theme-toggle {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: var(--card-bg);
+            border: none;
+            box-shadow: 5px 5px 10px var(--card-shadow-dark), -5px -5px 10px var(--card-shadow-light);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: all 0.3s ease;
+            padding: 0;
         }
 
         @media (max-width: 768px) {
@@ -316,9 +460,14 @@
         <div class="settings-container">
             <div class="settings-header">
                 <h1 class="settings-title">游戏设置</h1>
-                <button class="back-button" onclick="backToMenu()">
-                    返回主菜单
-                </button>
+                <div class="header-actions">
+                    <button id="theme-toggle" class="theme-toggle" aria-label="切换主题">
+                        <span class="theme-icon">🌓</span>
+                    </button>
+                    <button class="back-button" onclick="backToMenu()">
+                        返回主菜单
+                    </button>
+                </div>
             </div>
 
             <div class="settings-content">
@@ -352,9 +501,10 @@
                             <div class="setting-label">启用音效</div>
                             <div class="setting-description">开启或关闭游戏音效</div>
                             <div class="setting-control">
-                                <div class="toggle-switch" id="audioEnabled" onclick="toggleSetting('audioEnabled')">
-                                    <div class="toggle-slider"></div>
-                                </div>
+                                <label class="toggle-switch" id="audioEnabled">
+                                    <input type="checkbox">
+                                    <span class="toggle-slider"></span>
+                                </label>
                             </div>
                         </div>
 
@@ -468,9 +618,10 @@
                             <div class="setting-label">显示网格</div>
                             <div class="setting-description">在游戏区域显示网格线</div>
                             <div class="setting-control">
-                                <div class="toggle-switch" id="showGrid" onclick="toggleSetting('showGrid')">
-                                    <div class="toggle-slider"></div>
-                                </div>
+                                <label class="toggle-switch" id="showGrid">
+                                    <input type="checkbox">
+                                    <span class="toggle-slider"></span>
+                                </label>
                             </div>
                         </div>
 
@@ -486,14 +637,13 @@
                         </div>
 
                         <div class="setting-item">
-                            <div class="setting-label">界面主题</div>
-                            <div class="setting-description">选择界面的主题样式</div>
+                            <div class="setting-label">深色模式</div>
+                            <div class="setting-description">启用或禁用深色主题</div>
                             <div class="setting-control">
-                                <select class="select-control" id="theme" onchange="updateTheme()">
-                                    <option value="light">浅色</option>
-                                    <option value="dark">深色</option>
-                                    <option value="auto" selected>自动</option>
-                                </select>
+                                <label class="toggle-switch" id="darkMode">
+                                    <input type="checkbox">
+                                    <span class="toggle-slider"></span>
+                                </label>
                             </div>
                         </div>
                         
@@ -550,25 +700,53 @@
         }
 
         function updateSettingsUI() {
-            // 音效设置
-            document.getElementById('audioEnabled').classList.toggle('active', gameSettings.audio.enabled);
-            document.getElementById('soundVolume').value = gameSettings.audio.soundVolume;
-            document.getElementById('musicVolume').value = gameSettings.audio.musicVolume;
-            
-            // 游戏设置
-            document.getElementById('gameDifficulty').value = gameSettings.game.difficulty;
-            document.getElementById('gameSpeed').value = gameSettings.game.speed;
-            document.getElementById('scoreMultiplier').value = gameSettings.game.scoreMultiplier;
-            
-            // 控制设置
-            document.getElementById('touchSensitivity').value = gameSettings.controls.touchSensitivity;
-            
-            // 显示设置
-            document.getElementById('showGrid').classList.toggle('active', gameSettings.display.showGrid);
-            document.getElementById('animationSpeed').value = gameSettings.display.animationSpeed;
-            document.getElementById('theme').value = gameSettings.display.theme;
-            
-            // 更新滑块显示值
+            const audioToggle = document.getElementById('audioEnabled');
+            if (audioToggle) {
+                const checkbox = audioToggle.querySelector('input[type="checkbox"]');
+                if (checkbox) checkbox.checked = gameSettings.audio.enabled;
+                if (gameSettings.audio.enabled) {
+                    audioToggle.classList.add('active');
+                } else {
+                    audioToggle.classList.remove('active');
+                }
+            }
+
+            const showGridToggle = document.getElementById('showGrid');
+            if (showGridToggle) {
+                const checkbox = showGridToggle.querySelector('input[type="checkbox"]');
+                if (checkbox) checkbox.checked = gameSettings.display.showGrid;
+                if (gameSettings.display.showGrid) {
+                    showGridToggle.classList.add('active');
+                } else {
+                    showGridToggle.classList.remove('active');
+                }
+            }
+
+            const darkModeToggle = document.getElementById('darkMode');
+            if (darkModeToggle) {
+                const currentTheme = localStorage.getItem('theme') || 'light';
+                const checkbox = darkModeToggle.querySelector('input[type="checkbox"]');
+                if (checkbox) checkbox.checked = currentTheme === 'dark';
+                if (currentTheme === 'dark') {
+                    darkModeToggle.classList.add('active');
+                } else {
+                    darkModeToggle.classList.remove('active');
+                }
+            }
+
+            const soundVolume = document.getElementById('soundVolume');
+            const musicVolume = document.getElementById('musicVolume');
+            if (soundVolume) soundVolume.value = gameSettings.audio.soundVolume;
+            if (musicVolume) musicVolume.value = gameSettings.audio.musicVolume;
+
+            const difficultySelect = document.getElementById('gameDifficulty');
+            if (difficultySelect) {
+                difficultySelect.value = gameSettings.game.difficulty;
+            }
+
+            const animationSpeed = document.getElementById('animationSpeed');
+            if (animationSpeed) animationSpeed.value = gameSettings.display.animationSpeed;
+
             updateAllSliderValues();
         }
 
@@ -585,35 +763,85 @@
 
         function setupSettingsNavigation() {
             const navItems = document.querySelectorAll('.nav-item');
-            const panels = document.querySelectorAll('.category-panel');
             
             navItems.forEach(item => {
-                item.addEventListener('click', () => {
-                    const category = item.dataset.category;
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const category = item.getAttribute('data-category');
                     
                     // 更新导航状态
                     navItems.forEach(nav => nav.classList.remove('active'));
                     item.classList.add('active');
                     
                     // 更新面板显示
-                    panels.forEach(panel => panel.classList.remove('active'));
-                    document.getElementById(category + 'Settings').classList.add('active');
+                    document.querySelectorAll('.category-panel').forEach(panel => {
+                        panel.classList.remove('active');
+                        panel.style.display = 'none';
+                    });
+                    
+                    const targetPanel = document.getElementById(category + 'Settings');
+                    if (targetPanel) {
+                        targetPanel.classList.add('active');
+                        targetPanel.style.display = 'block';
+                    }
                 });
             });
         }
 
         function toggleSetting(settingId) {
             const toggle = document.getElementById(settingId);
-            toggle.classList.toggle('active');
-            
-            // 更新设置值
+            if (!toggle) return false;
+
+            const checkbox = toggle.querySelector('input[type="checkbox"]');
+            if (!checkbox) return false;
+
+            const isActive = !checkbox.checked;
+            checkbox.checked = isActive;
+            toggle.classList.toggle('active', isActive);
+
             if (settingId === 'audioEnabled') {
-                gameSettings.audio.enabled = toggle.classList.contains('active');
+                gameSettings.audio.enabled = isActive;
             } else if (settingId === 'showGrid') {
-                gameSettings.display.showGrid = toggle.classList.contains('active');
+                gameSettings.display.showGrid = isActive;
+            } else if (settingId === 'darkMode') {
+                const newTheme = isActive ? 'dark' : 'light';
+                applyTheme(newTheme);
+                return false;
             }
-            
+
             saveSettings();
+
+            const event = new CustomEvent('settingChanged', {
+                detail: {
+                    setting: settingId,
+                    value: isActive
+                }
+            });
+            document.dispatchEvent(event);
+
+            return false;
+        }
+
+        function updateSettingFromToggle(settingId, isChecked) {
+            if (settingId === 'audioEnabled') {
+                gameSettings.audio.enabled = isChecked;
+            } else if (settingId === 'showGrid') {
+                gameSettings.display.showGrid = isChecked;
+            } else if (settingId === 'darkMode') {
+                const newTheme = isChecked ? 'dark' : 'light';
+                applyTheme(newTheme);
+                return;
+            }
+
+            saveSettings();
+
+            const event = new CustomEvent('settingChanged', {
+                detail: {
+                    setting: settingId,
+                    value: isChecked
+                }
+            });
+            document.dispatchEvent(event);
         }
 
         function updateSliderValue(sliderId) {
@@ -648,25 +876,31 @@
             saveSettings();
         }
 
-        function updateTheme() {
-            const theme = document.getElementById('theme').value;
-            gameSettings.display.theme = theme;
-            
-            // 应用主题（这里可以扩展主题切换逻辑）
-            applyTheme(theme);
-            
-            saveSettings();
-        }
-
+        // 应用主题函数（需要在全局作用域）
         function applyTheme(theme) {
-            // 简单的主题切换示例
+            const themeIcon = document.querySelector('.theme-icon');
+
             if (theme === 'dark') {
-                document.body.style.background = 'linear-gradient(135deg, #2c3e50 0%, #34495e 100%)';
-            } else if (theme === 'light') {
-                document.body.style.background = 'linear-gradient(135deg, #74b9ff 0%, #0984e3 100%)';
+                document.documentElement.setAttribute('data-theme', 'dark');
+                if (themeIcon) themeIcon.textContent = '☀️';
             } else {
-                document.body.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                document.documentElement.removeAttribute('data-theme');
+                if (themeIcon) themeIcon.textContent = '🌙';
             }
+
+            const darkModeToggle = document.getElementById('darkMode');
+            if (darkModeToggle) {
+                if (theme === 'dark') {
+                    darkModeToggle.classList.add('active');
+                } else {
+                    darkModeToggle.classList.remove('active');
+                }
+                const checkbox = darkModeToggle.querySelector('input[type="checkbox"]');
+                if (checkbox) checkbox.checked = (theme === 'dark');
+            }
+
+            gameSettings.display.theme = theme;
+            saveSettings();
         }
 
         function resetCategory(category) {
@@ -694,8 +928,120 @@
 
         // 初始化
         document.addEventListener('DOMContentLoaded', () => {
+            // 主题切换功能
+            const themeToggle = document.getElementById('theme-toggle');
+            const themeIcon = document.querySelector('.theme-icon');
+            const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
+
+            // 检查本地存储或系统偏好
+            let currentTheme = localStorage.getItem('theme');
+            if (!currentTheme) {
+                currentTheme = prefersDarkScheme.matches ? 'dark' : 'light';
+                localStorage.setItem('theme', currentTheme);
+            }
+
+            // 初始化主题
+            applyTheme(currentTheme);
+
+            // 切换主题
+            if (themeToggle) {
+                themeToggle.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const currentTheme = document.documentElement.getAttribute('data-theme');
+                    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                    localStorage.setItem('theme', newTheme);
+                    applyTheme(newTheme);
+                });
+            }
+
+            // 监听系统主题变化
+            prefersDarkScheme.addListener((e) => {
+                if (!localStorage.getItem('theme')) {
+                    if (e.matches) {
+                        document.documentElement.setAttribute('data-theme', 'dark');
+                        if (themeIcon) themeIcon.textContent = '☀️';
+                    } else {
+                        document.documentElement.removeAttribute('data-theme');
+                        if (themeIcon) themeIcon.textContent = '🌙';
+                    }
+                }
+            });
+
+            // 加载设置
             loadSettings();
+            
+            // 设置默认显示第一个面板
+            const navItems = document.querySelectorAll('.nav-item');
+            const firstNavItem = navItems[0];
+            const firstCategory = firstNavItem ? firstNavItem.getAttribute('data-category') : 'audio';
+            
+            // 初始化导航
             setupSettingsNavigation();
+            
+            // 默认激活第一个面板
+            document.querySelectorAll('.nav-item').forEach((item, index) => {
+                if (index === 0) {
+                    item.classList.add('active');
+                    const category = item.getAttribute('data-category');
+                    const panel = document.getElementById(category + 'Settings');
+                    if (panel) {
+                        panel.style.display = 'block';
+                        panel.classList.add('active');
+                    }
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+            
+            // 更新UI
+            updateSettingsUI();
+            updateAllSliderValues();
+            updateGameDifficulty();
+
+            // 添加事件监听
+            document.querySelectorAll('input[type="range"]').forEach(slider => {
+                slider.addEventListener('input', (e) => {
+                    e.stopPropagation();
+                    updateSliderValue(slider.id);
+                });
+            });
+
+            document.querySelectorAll('.toggle-switch').forEach(toggle => {
+                const checkbox = toggle.querySelector('input[type="checkbox"]');
+
+                if (checkbox) {
+                    checkbox.addEventListener('change', (e) => {
+                        const settingId = toggle.id;
+                        if (settingId) {
+                            if (checkbox.checked) {
+                                toggle.classList.add('active');
+                            } else {
+                                toggle.classList.remove('active');
+                            }
+                            updateSettingFromToggle(settingId, checkbox.checked);
+                        }
+                    });
+                }
+
+                toggle.addEventListener('click', (e) => {
+                    if (e.target !== checkbox && checkbox) {
+                        e.preventDefault();
+                        checkbox.checked = !checkbox.checked;
+                        const event = new Event('change');
+                        checkbox.dispatchEvent(event);
+                    }
+                });
+
+                toggle.setAttribute('tabindex', '0');
+                toggle.addEventListener('keydown', (e) => {
+                    if ((e.key === 'Enter' || e.key === ' ') && checkbox) {
+                        e.preventDefault();
+                        checkbox.checked = !checkbox.checked;
+                        const event = new Event('change');
+                        checkbox.dispatchEvent(event);
+                    }
+                });
+            });
         });
     </script>
 </body>
